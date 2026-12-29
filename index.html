@@ -231,10 +231,15 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       if (txt === "ОК" || txt === "OK") {
         var allInps = document.querySelectorAll("input");
         for (var i = 0; i < allInps.length; i++) {
+          if (allInps[i].id === "mInp") continue;
           var v = (allInps[i].value || "").trim().toUpperCase();
           if (v === "ADMIN" || v === "АДМИН") {
             e.stopImmediatePropagation(); e.preventDefault();
             openPin(btn, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
+          }
+          if (v && v.length <= 10) {
+            e.stopImmediatePropagation(); e.preventDefault();
+            openPin(btn, "🏪 Точка " + v, "Введите пароль точки (или нажмите ОК, если без пароля)"); return;
           }
         }
       }

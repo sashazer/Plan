@@ -192,7 +192,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};
-  window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина", "pin": "9999"}, "dr_2": {"name": "Регион 2 (Чернов и др.)", "pin": "8888"}};
+  window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина"}, "dr_2": {"name": "Регион 2 (Чернов и др.)"}};
   (function(){
   function getParam() {
     var p = "";
@@ -226,29 +226,20 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       var urls = window.__ALL_URLS || {};
       var names = window.__ALL_NAMES || {};
       var secRegions = window.__ALL_REGIONS_MAP || {};
+      var keys = Object.keys(urls).filter(function(c) { return (secRegions[c] || "dr_sidorkin") === regCode; });
 
-      var keys = Object.keys(urls).filter(function(c) {
-        return (secRegions[c] || "dr_sidorkin") === regCode;
-      });
-
-      totalCard.innerHTML = '<div style="font-size:13px;color:#38bdf8;">⏳ Опрашиваем ' + keys.length + ' сектора(ов) региона...</div>';
-      kpiGrid.innerHTML = "";
-      listEl.innerHTML = "";
+      totalCard.innerHTML = '<div style="font-size:13px;color:#38bdf8;">⏳ Опрашиваем ' + keys.length + ' сектора(ов)...</div>';
+      kpiGrid.innerHTML = ""; listEl.innerHTML = "";
 
       var results = await Promise.all(keys.map(async function(code) {
         try {
           var res = await fetch(urls[code] + "?action=pullSector");
           var json = await res.json();
-          var offices = (json && json.ok && Array.isArray(json.offices)) ? json.offices : [];
-          return { code: code, name: names[code] || code, offices: offices };
-        } catch (e) {
-          return { code: code, name: names[code] || code, offices: [] };
-        }
+          return { code: code, name: names[code] || code, offices: (json && json.ok && Array.isArray(json.offices)) ? json.offices : [] };
+        } catch (e) { return { code: code, name: names[code] || code, offices: [] }; }
       }));
 
-      var regPlan = 0, regFact = 0, regDay = 0, regOffices = 0;
-      var kpiMap = {}, sectorStats = [];
-
+      var regPlan = 0, regFact = 0, regDay = 0, regOffices = 0, kpiMap = {}, sectorStats = [];
       results.forEach(function(sec) {
         var sPlan = 0, sFact = 0, sDay = 0, officeDetails = [];
         sec.offices.forEach(function(off) {
@@ -262,13 +253,12 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
               kpiMap[kName].plan += p; kpiMap[kName].fact += f; kpiMap[kName].day += d;
             });
           }
-          sPlan += oPlan; sFact += oFact; sDay += oDay;officeDetails.push({ name: off.name || "ТТ", pct: oPlan > 0 ? Math.round((oFact / oPlan) * 100) : 0, day: oDay });
-        });
-        regPlan += sPlan; regFact += sFact; regDay += sDay; regOffices += sec.offices.length;
+          sPlan += oPlan; sFact += oFact; sDay += oDay;
+          officeDetails.push({ name: off.name || "ТТ", pct: oPlan > 0 ? Math.round((oFact / oPlan) * 100) : 0, day: oDay });
+        });regPlan += sPlan; regFact += sFact; regDay += sDay; regOffices += sec.offices.length;
         officeDetails.sort(function(a, b) { return a.pct - b.pct; });
         sectorStats.push({ name: sec.name, count: sec.offices.length, plan: sPlan, fact: sFact, day: sDay, pct: sPlan > 0 ? Math.round((sFact / sPlan) * 100) : 0, offices: officeDetails });
       });
-
       sectorStats.sort(function(a, b) { return a.pct - b.pct; });
       var regPct = regPlan > 0 ? Math.round((regFact / regPlan) * 100) : 0;
 
@@ -314,21 +304,33 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     if (document.getElementById("drAuthBg")) return;
 
     var bg = document.createElement("div");
-    bg.id = "drAuthBg";bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
+    bg.id = "drAuthBg";
+    bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
     bg.innerHTML = '<div style="background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;width:100%;max-width:330px;color:#fff;text-align:center;">' +
       '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">' + regInfo.name + '</div>' +
-      '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Вход для Директора Региона</div>' +
-      '<input id="drPinInp" type="password" inputmode="numeric" placeholder="••••" style="width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:14px;color:#fff;font-size:20px;letter-spacing:4px;text-align:center;margin:16px 0;" />' +
+      '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Серверная авторизация ДР</div>' +'<input id="drPinInp" type="password" inputmode="numeric" placeholder="••••" style="width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:14px;color:#fff;font-size:20px;letter-spacing:4px;text-align:center;margin:16px 0;" />' +
       '<button id="drAuthBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:15px;">Войти в регион</button>' +
       '<div id="drAuthErr" style="color:#f87171;font-size:12px;margin-top:10px;"></div></div>';
     document.body.appendChild(bg);
 
-    document.getElementById("drAuthBtn").onclick = function() {
-      if (document.getElementById("drPinInp").value.trim() === String(regInfo.pin)) {
-        sessionStorage.setItem("dr_auth_" + code, "1"); bg.remove(); renderDRDashboard(code, regInfo);
-      } else {
-        document.getElementById("drAuthErr").textContent = "❌ Неверный PIN-код директора";
-      }
+    document.getElementById("drAuthBtn").onclick = async function() {
+      var val = document.getElementById("drPinInp").value.trim();
+      var errEl = document.getElementById("drAuthErr");
+      var btn = document.getElementById("drAuthBtn");
+      if (!val) return;
+      var urls = window.__ALL_URLS || {};
+      var secRegions = window.__ALL_REGIONS_MAP || {};
+      var regKeys = Object.keys(urls).filter(function(c) { return (secRegions[c] || "dr_sidorkin") === code; });
+      if (!regKeys.length) { errEl.textContent = "❌ В регионе нет ни одного сектора"; return; }
+
+      btn.disabled = true; btn.textContent = "⏳ Проверка..."; errEl.textContent = "";
+      try {
+        var r = await fetch(urls[regKeys[0]] + "?action=auth&role=DR&pin=" + encodeURIComponent(val));
+        var j = await r.json();
+        if (j && j.ok) { sessionStorage.setItem("dr_auth_" + code, "1"); bg.remove(); renderDRDashboard(code, regInfo); }
+        else { errEl.textContent = "❌ Неверный PIN-код директора"; }
+      } catch (e) { errEl.textContent = "❌ Ошибка связи с сервером"; }
+      finally { btn.disabled = false; btn.textContent = "Войти в регион"; }
     };
   }
   document.addEventListener("DOMContentLoaded", checkDRLaunch);

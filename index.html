@@ -297,13 +297,15 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       }
       badge.innerHTML = "<span>👑</span><span>Сектор: " + title + "</span>";
 
-      // Ищем заголовок Кабинета ДС или карточку входа и вставляем бейдж, если его там ещё нет
-      var targets = document.querySelectorAll("h1, h2, .ds-title, .login-title, [class*='header']");
+      var targets = document.querySelectorAll("h1, h2, h3, div, span");
       for (var i = 0; i < targets.length; i++) {
         var el = targets[i];
+        if (el.children.length > 0) continue;
         var txt = (el.textContent || "").trim();
-        if ((txt.includes("Кабинет ДС") || txt.includes("ТРЕКЕР ПЛАНОВ") || txt.includes("Планы")) && !el.parentElement.querySelector("#sectorOwnerBadge")) {
-          el.insertAdjacentElement("afterend", badge);
+        if (txt === "Вход в систему" || txt === "Кабинет ДС" || txt === "👑 Кабинет ДС") {
+          if (!el.parentElement.querySelector("#sectorOwnerBadge")) {
+            el.insertAdjacentElement("afterend", badge);
+          }
           break;
         }
       }

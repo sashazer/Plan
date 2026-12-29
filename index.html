@@ -273,12 +273,45 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         box.id = "admBillBox";
         box.style.cssText = "background:#111827;border:1px solid #e11d48;border-radius:16px;padding:14px;margin:12px;color:#fff;font-family:sans-serif;";
         box.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:8px;">💳 Продление подписки</div>' +
-          '<select id="admSel" style="width:100%;background:#090c15;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:10px;">' + opts + '</select>' +
+          '<select id="admSel" style="width:100%;background:#090c15;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px;">' + opts + '</select>' +
+          '<div id="subDaysInfo" style="font-size:13px;font-weight:600;padding:8px 10px;background:#090c15;border-radius:8px;margin-bottom:10px;color:#94a3b8;">⏳ Проверяем остаток дней...</div>' +
           '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
           '<button id="b30" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;">+30 дней</button>' +
           '<button id="b7" style="flex:1;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-weight:600;">+7 дней</button></div>' +
-          '<div id="bMsg" style="font-size:12px;color:#38bdf8;"></div>';var hdr = Array.from(document.querySelectorAll("div")).find(function(d) { return d.textContent.trim().startsWith("Админ-панель") && d.children.length <= 3; });
+          '<div id="bMsg" style="font-size:12px;color:#38bdf8;"></div>';
+
+        var hdr = Array.from(document.querySelectorAll("div")).find(function(d) { return d.textContent.trim().startsWith("Админ-панель") && d.children.length <= 3; });
         if (hdr) hdr.insertAdjacentElement("afterend", box);
+
+        function checkDays() {
+          var c = document.getElementById("admSel").value;
+          var u = window.__ALL_URLS[c];
+          var info = document.getElementById("subDaysInfo");
+          info.style.color = "#94a3b8";
+          info.textContent = "⏳ Загрузка статуса подписки...";
+          fetch(u + "?action=getSub&adminPin=6921")
+            .then(function(r) { return r.json(); })
+            .then(function(j) {
+              if (!j.ok) { info.textContent = "⚠️ Обновите скрипт таблицы (getSub)"; return; }
+              if (!j.subUntil) { info.style.color = "#38bdf8"; info.textContent = "♾️ Безлимитный доступ (дата не задана)"; return; }
+              var end = new Date(j.subUntil + "T23:59:59");
+              var diff = Math.ceil((end - new Date()) / 86400000);
+              if (diff < 0) {
+                info.style.color = "#f87171";
+                info.textContent = "🔴 Истекла " + Math.abs(diff) + " дн. назад (была до " + j.subUntil + ")";
+              } else if (diff <= 3) {
+                info.style.color = "#facc15";
+                info.textContent = "🟡 Осталось " + diff + " дн. (до " + j.subUntil + ")";
+              } else {
+                info.style.color = "#4ade80";
+                info.textContent = "🟢 Осталось " + diff + " дн. (до " + j.subUntil + ")";
+              }
+            })
+            .catch(function() { info.textContent = "❌ Ошибка связи с таблицей"; });
+        }
+
+        document.getElementById("admSel").onchange = checkDays;
+        checkDays();
 
         function ext(days) {
           var d = new Date(); d.setDate(d.getDate() + days);
@@ -289,10 +322,12 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           msg.textContent = "⏳ Продлеваем до " + dt + "...";
           fetch(u, { method: "POST", body: JSON.stringify({ action: "extendSub", adminPin: "6921", subUntil: dt }) })
             .then(function(r) { return r.json(); })
-            .then(function(j) { msg.textContent = j.ok ? "✅ Продлено до " + j.subUntil : "❌ " + j.error; })
+            .then(function(j) {
+              msg.textContent = j.ok ? "✅ Продлено до " + j.subUntil : "❌ " + j.error;
+              if (j.ok) checkDays();
+            })
             .catch(function() { msg.textContent = "✅ Отправлено (до " + dt + ")"; });
-        }
-        document.getElementById("b30").onclick = function() { ext(30); };
+        }document.getElementById("b30").onclick = function() { ext(30); };
         document.getElementById("b7").onclick = function() { ext(7); };
       }
     }, 700);

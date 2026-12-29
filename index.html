@@ -191,6 +191,140 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
+  window.__DR_PIN = "9999";
+  window.__DR_REGION = "Сидоркина регион";
+  (function(){
+  function getParam() {
+    var p = "";
+    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
+      p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+    }
+    if (!p) {
+      var up = new URLSearchParams(window.location.search);
+      p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase();
+    }
+    return p;
+  }
+
+  function renderDRDashboard() {
+    document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;color:#f8fafc;font-family:sans-serif;padding:16px;box-sizing:border-box;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
+      '<div><div style="font-size:11px;color:#fda4af;font-weight:700;text-transform:uppercase;">🌐 Директор региона</div>' +
+      '<div style="font-size:20px;font-weight:800;">' + (window.__DR_REGION || "Сводка региона") + '</div></div>' +
+      '<button id="drRefreshBtn" style="background:#e11d48;color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;">🔄 Обновить</button></div>' +
+      '<div id="drTotalCard" style="background:#161b29;border:1px solid rgba(225,29,72,0.4);border-radius:18px;padding:16px;margin-bottom:16px;">Загрузка...</div>' +
+      '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">📦 Сводка по KPI региона</div>' +
+      '<div id="drKpiGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px;"></div>' +
+      '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">📊 Рейтинг секторов (от отстающих к лидерам)</div>' +
+      '<div id="drSectorsList" style="display:flex;flex-direction:column;gap:12px;"></div></div>';
+
+    async function loadAllSectors() {
+      var totalCard = document.getElementById("drTotalCard");
+      var kpiGrid = document.getElementById("drKpiGrid");
+      var listEl = document.getElementById("drSectorsList");
+      var urls = window.__ALL_URLS || {};
+      var names = window.__ALL_NAMES || {};
+      var keys = Object.keys(urls);
+
+      totalCard.innerHTML = '<div style="font-size:13px;color:#38bdf8;">⏳ Опрашиваем ' + keys.length + ' сектора(ов)...</div>';
+      kpiGrid.innerHTML = "";
+      listEl.innerHTML = "";
+
+      var results = await Promise.all(keys.map(async function(code) {
+        try {
+          var res = await fetch(urls[code] + "?action=pullSector");
+          var json = await res.json();
+          var offices = (json && json.ok && Array.isArray(json.offices)) ? json.offices : [];
+          return { code: code, name: names[code] || code, offices: offices };
+        } catch (e) {
+          return { code: code, name: names[code] || code, offices: [] };
+        }
+      }));
+      var regPlan = 0, regFact = 0, regDay = 0, regOffices = 0;
+      var kpiMap = {}, sectorStats = [];
+
+      results.forEach(function(sec) {
+        var sPlan = 0, sFact = 0, sDay = 0, officeDetails = [];
+        sec.offices.forEach(function(off) {
+          var oPlan = 0, oFact = 0, oDay = 0;
+          if (Array.isArray(off.items)) {
+            off.items.forEach(function(it) {
+              var p = Number(it.plan || 0), f = Number(it.fact || 0), d = Number(it.day || 0);
+              oPlan += p; oFact += f; oDay += d;
+              var kName = String(it.name || "KPI").trim();
+              if (!kpiMap[kName]) kpiMap[kName] = { plan: 0, fact: 0, day: 0 };
+              kpiMap[kName].plan += p; kpiMap[kName].fact += f; kpiMap[kName].day += d;
+            });
+          }
+          sPlan += oPlan; sFact += oFact; sDay += oDay;
+          officeDetails.push({ name: off.name || "ТТ", pct: oPlan > 0 ? Math.round((oFact / oPlan) * 100) : 0, day: oDay });
+        });
+        regPlan += sPlan; regFact += sFact; regDay += sDay; regOffices += sec.offices.length;
+        officeDetails.sort(function(a, b) { return a.pct - b.pct; });
+        sectorStats.push({ name: sec.name, count: sec.offices.length, plan: sPlan, fact: sFact, day: sDay, pct: sPlan > 0 ? Math.round((sFact / sPlan) * 100) : 0, offices: officeDetails });
+      });
+
+      sectorStats.sort(function(a, b) { return a.pct - b.pct; });
+      var regPct = regPlan > 0 ? Math.round((regFact / regPlan) * 100) : 0;
+
+      totalCard.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;">' +
+        '<div><div style="font-size:12px;color:#94a3b8;">Выполнение плана региона</div><div style="font-size:28px;font-weight:800;color:#4ade80;">' + regPct + '%</div></div>' +
+        '<div style="text-align:right;font-size:12px;"><div>Точек: <b>' + regOffices + '</b></div><div>День: <b style="color:#38bdf8;">' + regDay + '</b></div></div></div>' +
+        '<div style="font-size:12px;color:#94a3b8;">Факт: <b style="color:#fff;">' + regFact + '</b> / План: <b style="color:#fff;">' + regPlan + '</b></div>';
+
+      Object.keys(kpiMap).forEach(function(kName) {
+        var k = kpiMap[kName], kPct = k.plan > 0 ? Math.round((k.fact / k.plan) * 100) : 0;
+        var box = document.createElement("div");
+        box.style.cssText = "background:#141927;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px;";
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">' + kName + '</div>' +
+          '<div style="display:flex;justify-content:space-between;"><b style="font-size:16px;color:#fff;">' + kPct + '%</b><span style="font-size:11px;color:#38bdf8;">+' + k.day + ' дн</span></div>' +
+          '<div style="font-size:11px;color:#94a3b8;">' + k.fact + ' / ' + k.plan + '</div>';
+        kpiGrid.appendChild(box);
+      });
+      sectorStats.forEach(function(st) {
+        var barColor = st.pct >= 90 ? "#4ade80" : (st.pct >= 70 ? "#facc15" : "#e11d48");
+        var top3 = st.offices.slice(0, 3).map(function(o) {
+          return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);"><span>🏪 ' + o.name + '</span><span>День: <b>' + o.day + '</b> | Мес: <b>' + o.pct + '%</b></span></div>';
+        }).join("");
+        var card = document.createElement("div");
+        card.style.cssText = "background:#141927;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:14px;";
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;">👑 ' + st.name + ' (' + st.count + ' ТТ)</b><b style="font-size:16px;color:' + barColor + ';">' + st.pct + '%</b></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:8px;"><span>День: <b style="color:#38bdf8;">' + st.day + '</b></span><span>Мес: <b style="color:#fff;">' + st.fact + '</b> / ' + st.plan + '</span></div>' +
+          (top3 ? '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Топ-3 отстающих ТТ:</div>' + top3 : '');
+        listEl.appendChild(card);
+      });
+    }
+    document.getElementById("drRefreshBtn").onclick = loadAllSectors;
+    loadAllSectors();
+  }
+
+  function checkDRLaunch() {
+    if (getParam() !== "dr") return;
+    if (sessionStorage.getItem("dr_auth_ok") === "1") { renderDRDashboard(); return; }
+    if (document.getElementById("drAuthBg")) return;
+
+    var bg = document.createElement("div");
+    bg.id = "drAuthBg";
+    bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
+    bg.innerHTML = '<div style="background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;width:100%;max-width:330px;color:#fff;text-align:center;">' +
+      '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">Кабинет Директора Региона</div>' +
+      '<input id="drPinInp" type="password" inputmode="numeric" placeholder="••••" style="width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:14px;color:#fff;font-size:20px;letter-spacing:4px;text-align:center;margin:16px 0;" />' +
+      '<button id="drAuthBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:15px;">Войти в регион</button>' +
+      '<div id="drAuthErr" style="color:#f87171;font-size:12px;margin-top:10px;"></div></div>';
+    document.body.appendChild(bg);
+
+    document.getElementById("drAuthBtn").onclick = function() {
+      if (document.getElementById("drPinInp").value.trim() === String(window.__DR_PIN || "9999")) {
+        sessionStorage.setItem("dr_auth_ok", "1"); bg.remove(); renderDRDashboard();
+      } else {
+        document.getElementById("drAuthErr").textContent = "❌ Неверный PIN-код директора";
+      }
+    };
+  }
+  document.addEventListener("DOMContentLoaded", checkDRLaunch);
+  setTimeout(checkDRLaunch, 350);
+})();
+
 
   document.addEventListener("DOMContentLoaded", function() {
     var st = document.createElement("style");

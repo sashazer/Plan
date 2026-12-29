@@ -166,25 +166,21 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     }
   }
   
+  
   document.addEventListener("DOMContentLoaded", function() {
     var st = document.createElement("style");
     st.textContent = `
       #dsModalBg {
-        position: fixed; inset: 0; background: rgba(6, 9, 19, 0.82);
+        position: fixed; inset: 0; background: rgba(6, 9, 19, 0.85);
         backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         z-index: 999999; display: none; align-items: center; justify-content: center; padding: 20px;
       }
       #dsModalCard {
         background: linear-gradient(180deg, #161b29 0%, #0f131f 100%);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 20px; padding: 24px 20px; width: 100%; max-width: 330px;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75); color: #f8fafc;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8); color: #f8fafc;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        animation: dsPop 0.18s ease-out;
-      }
-      @keyframes dsPop {
-        from { opacity: 0; transform: scale(0.94); }
-        to { opacity: 1; transform: scale(1); }
       }
       #dsModalHead {
         display: flex; align-items: center; gap: 10px;
@@ -197,15 +193,14 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         width: 100%; box-sizing: border-box; background: #090c15;
         border: 1px solid #2d3748; border-radius: 12px; padding: 14px;
         color: #fff; font-size: 20px; letter-spacing: 4px; text-align: center;
-        margin-bottom: 18px; outline: none; transition: border-color 0.2s;
+        margin-bottom: 18px; outline: none;
       }
       #dsModalPin:focus { border-color: #e11d48; }
       #dsModalActions { display: flex; gap: 10px; }
       .ds-m-btn {
         flex: 1; padding: 12px; border-radius: 12px; border: none;
-        font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+        font-size: 14px; font-weight: 600; cursor: pointer;
       }
-      .ds-m-btn:active { opacity: 0.8; }
       #dsModalCancel { background: #1e2536; color: #cbd5e1; }
       #dsModalOk { background: #e11d48; color: #fff; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35); }
     `;
@@ -227,7 +222,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     document.body.appendChild(bg);
 
     var pinInput = document.getElementById("dsModalPin");
-    var pendingBtn = null;
+    var pendingEl = null;
     var bypassPrompt = false;
     var cachedPin = "";
     var origPrompt = window.prompt;
@@ -243,13 +238,13 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     function closeDsModal() {
       bg.style.display = "none";
       pinInput.value = "";
-      pendingBtn = null;
+      pendingEl = null;
     }
 
     function submitDsModal() {
       var val = pinInput.value.trim();
-      if (!val || !pendingBtn) return;
-      var target = pendingBtn;
+      if (!val || !pendingEl) return;
+      var target = pendingEl;
       cachedPin = val;
       bypassPrompt = true;
       closeDsModal();
@@ -263,15 +258,18 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
     document.addEventListener("click", function(e) {
       if (bypassPrompt) return;
-      var btn = e.target.closest("button");
-      if (!btn) return;
-      var txt = (btn.textContent || "").trim();
-      if (txt.includes("ДС") && !txt.includes("Пароль ДС") && !txt.includes("Выйти")) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        pendingBtn = btn;
-        bg.style.display = "flex";
-        setTimeout(function() { pinInput.focus(); }, 60);
+      var el = e.target;
+      while (el && el !== document.body) {
+        var txt = (el.textContent || "").trim();
+        if ((txt === "👑 ДС" || txt === "ДС" || txt === "👑 Кабинет ДС") && el.children.length <= 2) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          pendingEl = el;
+          bg.style.display = "flex";
+          setTimeout(function() { pinInput.focus(); }, 60);
+          return;
+        }
+        el = el.parentElement;
       }
     }, true);
   });

@@ -196,17 +196,13 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   window.__ALL_NAMES = NAMES;
   (function(){
   function showLockScreen(msg) {
-    document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:sans-serif;text-align:center;"><div style="background:#161b29;border:1px solid #e11d48;border-radius:20px;padding:28px 20px;max-width:340px;"><div style="font-size:36px;margin-bottom:10px;">⛔</div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">Доступ приостановлен</div><div style="font-size:13px;color:#94a3b8;line-height:1.5;">' + String(msg || "Срок действия подписки сектора истёк. Обратитесь к администратору.").replace(/</g, "&lt;") + '</div></div></div>';
+    document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:sans-serif;text-align:center;"><div style="background:#161b29;border:1px solid #e11d48;border-radius:20px;padding:28px 20px;max-width:340px;"><div style="font-size:36px;margin-bottom:10px;">⛔</div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">Доступ приостановлен</div><div style="font-size:13px;color:#94a3b8;line-height:1.5;">' + String(msg || "Срок действия подписки истёк.").replace(/</g, "&lt;") + '</div></div></div>';
   }
 
-  // 1. Проверка сохранённого флага блокировки даже без интернета
   if (localStorage.getItem("sub_blocked") === "1") {
-    document.addEventListener("DOMContentLoaded", function() {
-      showLockScreen("Доступ заблокирован: срок действия подписки истёк.");
-    });
+    document.addEventListener("DOMContentLoaded", function() { showLockScreen("Доступ заблокирован: срок действия подписки истёк."); });
   }
 
-  // 2. Перехват ответов сервера для установки/снятия блокировки
   var origFetch = window.fetch;
   window.fetch = function() {
     return origFetch.apply(this, arguments).then(function(res) {
@@ -224,18 +220,14 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     });
   };
 
-  // 3. Фикс кнопки "Скопировать отчёт" в режиме Кабинета ДС (защита от TypeError)
   document.addEventListener("click", function(e) {
     var btn = e.target.closest("button") || e.target;
-    var txt = (btn.textContent || "").trim();
-    if (txt.includes("Скопировать отчёт")) {
+    if ((btn.textContent || "").trim().includes("Скопировать отчёт")) {
       var dsHeader = Array.from(document.querySelectorAll("div, h1, h2, span")).find(function(el) {
         return el.children.length === 0 && (el.textContent || "").trim() === "Кабинет ДС" && el.offsetParent !== null;
       });
-      var dsOpen = !!dsHeader;
-      if (dsOpen) {
-        e.stopImmediatePropagation();
-        e.preventDefault();
+      if (dsHeader) {
+        e.stopImmediatePropagation(); e.preventDefault();
         try {
           var raw = JSON.parse(localStorage.getItem("mts_plans_dynamic_v4") || "{}");
           var offs = raw.offices || [];
@@ -245,20 +237,15 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           offs.forEach(function(o) {
             var p = 0, f = 0, d = 0;
             (o.items || []).forEach(function(it) { p += Number(it.plan||0); f += Number(it.fact||0); d += Number(it.dayFact||it.day||0); });
-            var pct = p > 0 ? Math.round((f / p) * 100) : 0;
-            lines.push("• " + o.name + ": день " + d + " | мес " + f + "/" + p + " (" + pct + "%)");
+            lines.push("• " + o.name + ": день " + d + " | мес " + f + "/" + p + " (" + (p > 0 ? Math.round((f / p) * 100) : 0) + "%)");
           });
-          var report = lines.join("\n");
-          if (navigator.clipboard) navigator.clipboard.writeText(report);
+          if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n"));
           alert("Сводный отчёт по сектору скопирован!");
-        } catch (err) {
-          alert("Откройте конкретную точку для копирования сменного отчёта.");
-        }
+        } catch (err) { alert("Откройте конкретную точку для сменного отчёта."); }
       }
     }
   }, true);
-
-  // 4. Универсальные тёмные окна для внутренних действий (создание ТТ, KPI, сброс, смена PIN)
+EOFcat << 'EOF' >> native_dialogs.js
   document.addEventListener("DOMContentLoaded", function() {
     var st = document.createElement("style");
     st.textContent = "#uDlgBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:9999998;display:none;align-items:center;justify-content:center;padding:20px;font-family:sans-serif}#uDlgCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff}#uDlgTitle{font-size:16px;font-weight:700;margin-bottom:12px}#uDlgFields{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.u-inp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:11px 12px;color:#fff;font-size:14px;outline:none}#uDlgBtns{display:flex;gap:10px}.uBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#uCan{background:#1e293b;color:#cbd5e1}#uOk{background:#e11d48;color:#fff}";
@@ -281,26 +268,18 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       }
       return basePrompt.apply(window, arguments);
     };
-
     window.confirm = function() {
-      if (bypassNative) {
-        bypassNative = false;
-        return true;
-      }
+      if (bypassNative) { bypassNative = false; return true; }
       return baseConfirm.apply(window, arguments);
     };
 
     function openUniversalDialog(btn, title, inputsSpec, confirmOnly) {
       activeBtn = btn; isConfirmMode = !!confirmOnly;
-      titleEl.textContent = title;
-      fieldsEl.innerHTML = "";
-      (inputsSpec || []).forEach(function(spec, idx) {
+      titleEl.textContent = title; fieldsEl.innerHTML = "";
+      (inputsSpec || []).forEach(function(spec) {
         var inp = document.createElement("input");
-        inp.className = "u-inp";
-        inp.type = spec.type || "text";
-        inp.placeholder = spec.ph || "";
-        inp.value = spec.def || "";
-        inp.dataset.idx = idx;
+        inp.className = "u-inp"; inp.type = spec.type || "text";
+        inp.placeholder = spec.ph || ""; inp.value = spec.def || "";
         fieldsEl.appendChild(inp);
       });
       bg.style.display = "flex";
@@ -314,13 +293,11 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       var inps = Array.from(fieldsEl.querySelectorAll("input"));
       if (!isConfirmMode) {
         var vals = inps.map(function(i) { return i.value.trim(); });
-        if (vals.some(function(v, idx) { return !v && !inps[idx].placeholder.includes("необязательно"); })) return;
+        if (vals.some(function(v) { return !v; })) return;
         answerQueue = vals;
       }
-      var target = activeBtn;
-      bg.style.display = "none"; activeBtn = null;
-      bypassNative = true;
-      target.click();
+      var target = activeBtn; bg.style.display = "none"; activeBtn = null;
+      bypassNative = true; target.click();
     };
 
     document.addEventListener("click", function(e) {
@@ -329,28 +306,32 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       var t = (btn.textContent || "").trim();
       if (btn.children.length > 2) return;
 
-      if (t.includes("Создать новую точку") || t.includes("Добавить точку")) {e.stopImmediatePropagation(); e.preventDefault();
+      if (t.includes("Создать новую точку") || t.includes("Добавить точку")) {
+        e.stopImmediatePropagation(); e.preventDefault();
         openUniversalDialog(btn, "🏪 Новая торговая точка", [{ ph: "Код точки (например, I782)" }]);
       } else if (t.includes("Добавить новый план") || t.includes("Добавить показатель")) {
+        e.stopImmediatePropagation(); e.preventDefault();openUniversalDialog(btn, "📊 Новый показатель (KPI)", [{ ph: "Название (Сим-карты)" }, { ph: "Категория", def: "Основные" }, { ph: "План на месяц", type: "number" }]);
+      } else if (t.includes("Новый месяц")) {
         e.stopImmediatePropagation(); e.preventDefault();
-        openUniversalDialog(btn, "📊 Новый показатель (KPI)", [
-          { ph: "Название (например, Сим-карты)" },
-          { ph: "Категория (например, Связь)", def: "Основные" },
-          { ph: "План на месяц (число)", type: "number" }
-        ]);
-      } else if (t.includes("Сменить PIN") || t.includes("Изменить PIN") || t.includes("Пароль ДС")) {
+        openUniversalDialog(btn, "🔄 Закрытие месяца", [{ ph: "Введите слово СБРОС" }]);
+      } else if (t === "🗑️ Удалить" || t === "🗑 Удалить") {
         e.stopImmediatePropagation(); e.preventDefault();
-        openUniversalDialog(btn, "🔐 Новый PIN-код", [{ ph: "Введите новый PIN (4 цифры)", type: "password" }]);
+        openUniversalDialog(btn, "🗑️ Удаление точки", [{ ph: "Введите код точки для подтверждения" }]);
+      } else if (t === "🗑️" || t === "🗑") {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "⚠️ Удалить выбранный элемент?", [], true);
+      } else if (t.includes("Пароль ДС") || t.includes("Сменить пароль Админа") || t.includes("Общий пароль точек") || t === "✏️") {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "🔐 Новый PIN-код", [{ ph: "Введите новый пароль / PIN" }]);
+      } else if (t.includes("URL таблицы")) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "☁️ Ссылка на таблицу", [{ ph: "Вставьте URL (/exec)" }]);
       } else if (t.includes("Сбросить смену") || t.includes("Сбросить день")) {
         e.stopImmediatePropagation(); e.preventDefault();
         openUniversalDialog(btn, "🔄 Обнулить продажи за день?", [], true);
-      } else if (t.includes("Закрыть месяц") || t.includes("Сбросить месяц") || t.includes("Удалить точку")) {
-        e.stopImmediatePropagation(); e.preventDefault();
-        openUniversalDialog(btn, "⚠️ Подтвердите действие (необратимо)", [], true);
       }
     }, true);
   });
-
 })();
 
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};

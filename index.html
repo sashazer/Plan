@@ -845,17 +845,7 @@ btnCopyReport.onclick = () => {
 setInterval(() => { const d = new Date(), t = d.toTimeString().slice(0, 8); clockHead.textContent = '🕒 ' + t; clockLock.textContent = '🕒 ' + t; }, 1000);
 render();
 
-(function(){
-  const preset = ["F005","F041","F137","G869","I633","I782","U122","U128","U131","U142","U396","U426","U430"];
-  let added = false;
-  preset.forEach(c => {
-    if (!appState.offices.some(o => o.name === c)) {
-      appState.offices.push(createOfficeData(c));
-      added = true;
-    }
-  });
-  if (added) { saveState(true); render(); }
-})();
+
 </script>
 </body>
 </html>

@@ -161,7 +161,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   if (param && SECTORS[param]) {
     var currentUrl = localStorage.getItem("mts_cloud_url_v1");
     if (currentUrl !== SECTORS[param]) {
-      localStorage.removeItem("mts_plans_v1");
+      localStorage.clear();
       localStorage.setItem("mts_cloud_url_v1", SECTORS[param]);
     }
   }

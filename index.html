@@ -560,6 +560,26 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     }
   })();
 
+  
+  (function(){
+    var s = document.createElement("style");
+    s.textContent = "#naBg{position:fixed;inset:0;background:rgba(6,9,19,.85);backdrop-filter:blur(5px);z-index:9999999;display:none;align-items:center;justify-content:center;padding:20px}#naCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px 20px;width:100%;max-width:320px;color:#fff;text-align:center;font-family:sans-serif}#naTxt{font-size:15px;line-height:1.45;margin-bottom:18px;color:#e2e8f0}#naBtn{width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-size:14px;font-weight:600}";
+    document.head.appendChild(s);
+    var bg = document.createElement("div");
+    bg.id = "naBg";
+    bg.innerHTML = '<div id="naCard"><div id="naTxt"></div><button id="naBtn">Понятно</button></div>';
+    window.alert = function(m) {
+      if (!document.body.contains(bg)) document.body.appendChild(bg);
+      document.getElementById("naTxt").textContent = String(m || "");
+      bg.style.display = "flex";
+    };
+    document.addEventListener("DOMContentLoaded", function() {
+      document.body.appendChild(bg);
+      document.getElementById("naBtn").onclick = function() { bg.style.display = "none"; };
+      bg.onclick = function(e) { if (e.target === bg) bg.style.display = "none"; };
+    });
+  })();
+
   if (window.WebApp && window.WebApp.ready) {
     window.WebApp.ready();
     if (window.WebApp.expand) window.WebApp.expand();

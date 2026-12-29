@@ -304,8 +304,9 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
             .then(function(j) {
               if (!j.ok) { info.textContent = "⚠️ Обновите скрипт таблицы (getSub)"; return; }
               if (!j.subUntil) { info.style.color = "#38bdf8"; info.textContent = "♾️ Безлимитный доступ (дата не задана)"; return; }
-              var end = new Date(j.subUntil + "T23:59:59");
-              var diff = Math.ceil((end - new Date()) / 86400000);
+              var end = new Date(j.subUntil + "T00:00:00");
+              var now = new Date(); now.setHours(0, 0, 0, 0);
+              var diff = Math.round((end - now) / 86400000);
               if (diff < 0) {
                 info.style.color = "#f87171";
                 info.textContent = "🔴 Истекла " + Math.abs(diff) + " дн. назад (была до " + j.subUntil + ")";

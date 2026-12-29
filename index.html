@@ -192,22 +192,77 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
   (function(){
+  // 1. Усиленная блокировка при истёкшей подписке (полная очистка экрана и кэша)
   var origFetch = window.fetch;
   window.fetch = function() {
     return origFetch.apply(this, arguments).then(function(res) {
       var clone = res.clone();
       clone.json().then(function(data) {
-        if (data && data.expired === true && !document.getElementById("subExpiredLock")) {
-          var lock = document.createElement("div");
-          lock.id = "subExpiredLock";
-          lock.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:99999999;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:sans-serif;text-align:center;";
-          lock.innerHTML = '<div style="background:#161b29;border:1px solid #e11d48;border-radius:20px;padding:28px 20px;max-width:340px;"><div style="font-size:36px;margin-bottom:10px;">⛔</div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">Доступ приостановлен</div><div style="font-size:13px;color:#94a3b8;line-height:1.5;">' + String(data.error || "Срок действия подписки сектора истёк. Обратитесь к администратору для продления.").replace(/</g, "&lt;") + '</div></div>';
-          document.body.appendChild(lock);
+        if (data && data.expired === true) {
+          localStorage.removeItem("mts_plans_v1");
+          document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:sans-serif;text-align:center;"><div style="background:#161b29;border:1px solid #e11d48;border-radius:20px;padding:28px 20px;max-width:340px;"><div style="font-size:36px;margin-bottom:10px;">⛔</div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">Доступ приостановлен</div><div style="font-size:13px;color:#94a3b8;line-height:1.5;">' + String(data.error || "Срок действия подписки сектора истёк.").replace(/</g, "&lt;") + '</div></div></div>';
         }
       }).catch(function(){});
       return res;
     });
   };
+
+  // 2. Перехват всех оставшихся кнопок с prompt/confirm (создание ТТ, KPI, сброс смены/месяца, смена PIN)
+  document.addEventListener("DOMContentLoaded", function() {
+    var st = document.createElement("style");
+    st.textContent = "#ndBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:9999999;display:none;align-items:center;justify-content:center;padding:20px;font-family:sans-serif}#ndCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff}#ndTitle{font-size:16px;font-weight:700;margin-bottom:12px;line-height:1.35}#ndInp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:12px;color:#fff;font-size:16px;margin-bottom:16px;outline:none}#ndBtns{display:flex;gap:10px}.ndBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#ndCan{background:#1e293b;color:#cbd5e1}#ndOk{background:#e11d48;color:#fff}";
+    document.head.appendChild(st);
+
+    var bg = document.createElement("div");
+    bg.id = "ndBg";
+    bg.innerHTML = '<div id="ndCard"><div id="ndTitle"></div><input id="ndInp" type="text" /><div id="ndBtns"><button id="ndCan" class="ndBtn">Отмена</button><button id="ndOk" class="ndBtn">Подтвердить</button></div></div>';
+    document.body.appendChild(bg);
+
+    var inp = document.getElementById("ndInp"), titleEl = document.getElementById("ndTitle");
+    var targetBtn = null, bypass = false, cachedVal = "", isConfirm = false;
+    var origPrompt = window.prompt, origConfirm = window.confirm;
+
+    window.prompt = function() {
+      if (bypass) { bypass = false; return cachedVal; }
+      return origPrompt.apply(window, arguments);
+    };
+    window.confirm = function() {
+      if (bypass) { bypass = false; return true; }
+      return origConfirm.apply(window, arguments);
+    };
+
+    function ask(btn, title, needInput, placeholder) {
+      targetBtn = btn; isConfirm = !needInput;
+      titleEl.textContent = title;
+      inp.style.display = needInput ? "block" : "none";
+      inp.placeholder = placeholder || "";
+      inp.value = "";
+      bg.style.display = "flex";
+      if (needInput) setTimeout(function() { inp.focus(); }, 50);
+    }
+
+    document.getElementById("ndCan").onclick = function() { bg.style.display = "none"; targetBtn = null; };
+    document.getElementById("ndOk").onclick = function() {
+      if (!targetBtn) return;
+      cachedVal = inp.value.trim();
+      if (!isConfirm && !cachedVal) return;
+      var b = targetBtn; bg.style.display = "none"; targetBtn = null;
+      bypass = true; b.click();
+    };
+    inp.onkeydown = function(e) { if (e.key === "Enter") document.getElementById("ndOk").click(); };
+
+    document.addEventListener("click", function(e) {if (bypass || e.target.closest("#ndBg") || e.target.closest("#mBg")) return;
+      var btn = e.target.closest("button") || e.target;
+      var t = (btn.textContent || "").trim();
+      if (btn.children.length > 2) return;
+
+      if (t.includes("Добавить точку")) { e.stopImmediatePropagation(); e.preventDefault(); ask(btn, "🏪 Код новой торговой точки:", true, "Например: I782"); }
+      else if (t.includes("Добавить показатель") || t === "+ Показатель") { e.stopImmediatePropagation(); e.preventDefault(); ask(btn, "📊 Название нового KPI:", true, "Например: Сим-карты"); }
+      else if (t.includes("Сменить PIN") || t.includes("Изменить PIN")) { e.stopImmediatePropagation(); e.preventDefault(); ask(btn, "🔐 Введите новый PIN-код:", true, "4 цифры"); }
+      else if (t.includes("Сбросить смену") || t.includes("Сбросить день")) { e.stopImmediatePropagation(); e.preventDefault(); ask(btn, "🔄 Обнулить показатели за день?", false); }
+      else if (t.includes("Сбросить месяц") || t.includes("Удалить точку")) { e.stopImmediatePropagation(); e.preventDefault(); ask(btn, "⚠️ Вы уверены? Действие необратимо.", false); }
+    }, true);
+  });
 })();
 
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};

@@ -163,6 +163,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     if (currentUrl !== SECTORS[param]) {
       localStorage.clear();
       localStorage.setItem("mts_cloud_url_v1", SECTORS[param]);
+    localStorage.setItem("mts_sector_code_v1", param);
     }
   }
   
@@ -273,6 +274,51 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       }
     }, true);
   });
+
+  
+  (function(){
+    var SECTOR_NAMES = {
+      "gorbunov": "Горбунов",
+      "chernov": "Чернов",
+      "tegenceva": "Тегенцева"
+    };
+
+    function getSectorTitle() {
+      var s = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
+      if (!s) return "";
+      return SECTOR_NAMES[s] || (s.charAt(0).toUpperCase() + s.slice(1));
+    }
+
+    function renderSectorBadge() {
+      var title = getSectorTitle();
+      if (!title) return;
+
+      var badge = document.getElementById("sectorOwnerBadge");
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "sectorOwnerBadge";
+        badge.style.cssText = "display:inline-flex;align-items:center;gap:6px;background:rgba(225,29,72,0.16);border:1px solid rgba(225,29,72,0.45);color:#fda4af;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin:6px auto 4px;letter-spacing:0.3px;";
+      }
+      badge.innerHTML = "<span>👑</span><span>Сектор: " + title + "</span>";
+
+      // Ищем заголовок Кабинета ДС или карточку входа и вставляем бейдж, если его там ещё нет
+      var targets = document.querySelectorAll("h1, h2, .ds-title, .login-title, [class*='header']");
+      for (var i = 0; i < targets.length; i++) {
+        var el = targets[i];
+        var txt = (el.textContent || "").trim();
+        if ((txt.includes("Кабинет ДС") || txt.includes("ТРЕКЕР ПЛАНОВ") || txt.includes("Планы")) && !el.parentElement.querySelector("#sectorOwnerBadge")) {
+          el.insertAdjacentElement("afterend", badge);
+          break;
+        }
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      renderSectorBadge();
+      var obs = new MutationObserver(function() { renderSectorBadge(); });
+      obs.observe(document.body, { childList: true, subtree: true });
+    });
+  })();
 
   if (window.WebApp && window.WebApp.ready) {
     window.WebApp.ready();

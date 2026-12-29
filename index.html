@@ -444,7 +444,13 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     }
 
     mCan.onclick = closeM;
-    document.getElementById("mOk").onclick = submitM;
+    document.getElementById("mOk").onclick = function() {
+      var btn = this;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      setTimeout(function() { btn.disabled = false; }, 1200);
+      submitM();
+    };
     inp.onkeydown = function(e) { if (e.key === "Enter") submitM(); };
 
     document.addEventListener("click", function(e) {

@@ -277,11 +277,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
   
   (function(){
-    var SECTOR_NAMES = {
-      "gorbunov": "Горбунов",
-      "chernov": "Чернов",
-      "tegenceva": "Тегенцева"
-    };
+    var SECTOR_NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
 
     function getSectorTitle() {
       var s = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();

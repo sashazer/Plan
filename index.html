@@ -490,6 +490,76 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     });
   })();
 
+  
+  (function(){
+    var st = document.createElement("style");
+    st.textContent = `
+      #niceAlertBg {
+        position: fixed; inset: 0; background: rgba(6, 9, 19, 0.82);
+        backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+        z-index: 9999999; display: none; align-items: center; justify-content: center; padding: 20px;
+      }
+      #niceAlertCard {
+        background: linear-gradient(180deg, #161b29 0%, #0f131f 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px; padding: 22px 20px; width: 100%; max-width: 320px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85); color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+      }
+      #niceAlertText {
+        font-size: 15px; line-height: 1.45; margin-bottom: 18px; color: #e2e8f0;
+      }
+      #niceAlertBtn {
+        width: 100%; padding: 12px; border-radius: 12px; border: none;
+        background: #e11d48; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+      }
+    `;
+    document.head.appendChild(st);
+
+    var bg = document.createElement("div");
+    bg.id = "niceAlertBg";
+    bg.innerHTML = '<div id="niceAlertCard"><div id="niceAlertText"></div><button type="button" id="niceAlertBtn">Понятно</button></div>';
+
+    function showNiceAlert(msg) {
+      if (!document.body.contains(bg)) document.body.appendChild(bg);
+      document.getElementById("niceAlertText").textContent = String(msg || "");
+      bg.style.display = "flex";
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.body.appendChild(bg);
+      document.getElementById("niceAlertBtn").onclick = function() { bg.style.display = "none"; };
+      bg.onclick = function(e) { if (e.target === bg) bg.style.display = "none"; };
+    });
+
+    window.alert = function(msg) { showNiceAlert(msg); };
+  })();
+
+
+  (function(){
+    var url = localStorage.getItem("mts_cloud_url_v1");
+    var raw = localStorage.getItem("mts_plans_v1");
+    var hasOffices = false;
+    try {
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.offices) && parsed.offices.length > 0) hasOffices = true;
+      }
+    } catch(e) {}
+
+    if (url && !hasOffices) {
+      fetch(url + "?action=pullSector")
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (res && res.ok && Array.isArray(res.offices) && res.offices.length > 0) {
+            localStorage.setItem("mts_plans_v1", JSON.stringify({ activeId: "", offices: res.offices }));
+            location.reload();
+          }
+        }).catch(function(){});
+    }
+  })();
+
   if (window.WebApp && window.WebApp.ready) {
     window.WebApp.ready();
     if (window.WebApp.expand) window.WebApp.expand();

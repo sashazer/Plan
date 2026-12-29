@@ -255,16 +255,21 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     setInterval(function() {
       var sc = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
       var sName = window.__ALL_NAMES[sc] || sc;
-      if (sName && !document.getElementById("secBadge")) {
+      if (sName) {
         var els = document.querySelectorAll("div, span, h1, h2");
         for (var i = 0; i < els.length; i++) {
-          var t = (els[i].textContent || "").trim();
-          if (els[i].children.length === 0 && (t === "Вход в систему" || t === "Кабинет ДС" || t.startsWith("Планы "))) {
-            var b = document.createElement("div");
-            b.id = "secBadge";
-            b.style.cssText = "display:inline-block;background:rgba(225,29,72,.18);border:1px solid rgba(225,29,72,.45);color:#fda4af;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;margin:4px 0;";
-            b.textContent = "👑 Сектор: " + sName;
-            els[i].insertAdjacentElement("afterend", b);
+          var el = els[i];
+          if (el.children.length > 0 || el.offsetParent === null) continue;
+          var t = (el.textContent || "").trim();
+          if (t === "Вход в систему" || t === "Кабинет ДС" || t.startsWith("Планы ")) {
+            var parent = el.parentElement;
+            if (parent && !parent.querySelector(".sec-owner-badge")) {
+              var b = document.createElement("div");
+              b.className = "sec-owner-badge";
+              b.style.cssText = "display:inline-block;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin:3px 0 5px 0;";
+              b.textContent = t.startsWith("Планы ") ? ("👑 ДС: " + sName) : ("👑 Сектор: " + sName);
+              el.insertAdjacentElement("afterend", b);
+            }
             break;
           }
         }

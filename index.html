@@ -211,8 +211,8 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     bg.id = "dsModalBg";
     bg.innerHTML = `
       <div id="dsModalCard">
-        <div id="dsModalHead"><span>👑</span><span>Кабинет ДС</span></div>
-        <div id="dsModalSub">Введите PIN-код руководителя сектора для доступа к сводке</div>
+        <div id="dsModalHead"><span id="dsModalIcon">🔐</span><span id="dsModalTitle">Авторизация</span></div>
+        <div id="dsModalSub">Введите PIN-код для продолжения</div>
         <input id="dsModalPin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" />
         <div id="dsModalActions">
           <button type="button" class="ds-m-btn" id="dsModalCancel">Отмена</button>
@@ -223,6 +223,10 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     document.body.appendChild(bg);
 
     var pinInput = document.getElementById("dsModalPin");
+    var mIcon = document.getElementById("dsModalIcon");
+    var mTitle = document.getElementById("dsModalTitle");
+    var mSub = document.getElementById("dsModalSub");
+
     var pendingEl = null;
     var bypassPrompt = false;
     var cachedPin = "";
@@ -235,6 +239,15 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       }
       return origPrompt.apply(window, arguments);
     };
+
+    function openCustomModal(el, icon, title, sub) {
+      pendingEl = el;
+      mIcon.textContent = icon;
+      mTitle.textContent = title;
+      mSub.textContent = sub;
+      bg.style.display = "flex";
+      setTimeout(function() { pinInput.focus(); }, 60);
+    }
 
     function closeDsModal() {
       bg.style.display = "none";
@@ -249,8 +262,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       cachedPin = val;
       bypassPrompt = true;
       closeDsModal();
-      target.click();
-    }
+      target.click();}
 
     document.getElementById("dsModalCancel").onclick = closeDsModal;
     document.getElementById("dsModalOk").onclick = submitDsModal;
@@ -262,20 +274,44 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       var el = e.target;
       while (el && el !== document.body) {
         var txt = (el.textContent || "").trim();
-        if ((txt === "👑 ДС" || txt === "ДС" || txt === "👑 Кабинет ДС") && el.children.length <= 2) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-          pendingEl = el;
-          bg.style.display = "flex";
-          setTimeout(function() { pinInput.focus(); }, 60);
-          return;
+        if (el.children.length <= 2) {
+          // 1. Вход для ДС
+          if (txt === "👑 ДС" || txt === "ДС" || txt === "👑 Кабинет ДС" || txt === "👑 Вход для ДС") {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            openCustomModal(el, "👑", "Кабинет ДС", "Введите PIN-код руководителя сектора");
+            return;
+          }
+          // 2. Вход в Админку (кнопка ОК рядом с полем ADMIN)
+          if (txt === "ОК" || txt === "OK") {
+            var parentRow = el.parentElement;
+            var inp = parentRow ? parentRow.querySelector("input") : null;
+            if (inp && (inp.value || "").trim().toUpperCase() === "ADMIN") {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              openCustomModal(el, "🛡️", "Панель администратора", "Введите мастер-пароль Админа");
+              return;
+            }
+          }
+          // 3. Вход в точку (только если на эту точку в памяти установлен пароль)
+          if (txt === "Войти в точку" || txt === "Войти") {
+            var loginCard = el.closest("div");
+            var codeInp = loginCard ? loginCard.querySelector("input") : null;
+            var codeVal = codeInp ? (codeInp.value || "").trim().toUpperCase() : "";
+            var rawStore = localStorage.getItem("mts_plans_v1") || "";
+            if (codeVal && rawStore.includes('"pin"') && rawStore.includes(codeVal)) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              openCustomModal(el, "🏪", "Точка " + codeVal, "Введите пароль торговой точки");
+              return;
+            }
+          }
         }
         el = el.parentElement;
       }
     }, true);
   });
 
-  
   (function(){
     var SECTOR_NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
 

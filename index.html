@@ -165,6 +165,117 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       localStorage.setItem("mts_cloud_url_v1", SECTORS[param]);
     }
   }
+  
+  document.addEventListener("DOMContentLoaded", function() {
+    var st = document.createElement("style");
+    st.textContent = `
+      #dsModalBg {
+        position: fixed; inset: 0; background: rgba(6, 9, 19, 0.82);
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        z-index: 999999; display: none; align-items: center; justify-content: center; padding: 20px;
+      }
+      #dsModalCard {
+        background: linear-gradient(180deg, #161b29 0%, #0f131f 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px; padding: 24px 20px; width: 100%; max-width: 330px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75); color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        animation: dsPop 0.18s ease-out;
+      }
+      @keyframes dsPop {
+        from { opacity: 0; transform: scale(0.94); }
+        to { opacity: 1; transform: scale(1); }
+      }
+      #dsModalHead {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 17px; font-weight: 700; margin-bottom: 6px;
+      }
+      #dsModalSub {
+        font-size: 13px; color: #94a3b8; margin-bottom: 16px; line-height: 1.4;
+      }
+      #dsModalPin {
+        width: 100%; box-sizing: border-box; background: #090c15;
+        border: 1px solid #2d3748; border-radius: 12px; padding: 14px;
+        color: #fff; font-size: 20px; letter-spacing: 4px; text-align: center;
+        margin-bottom: 18px; outline: none; transition: border-color 0.2s;
+      }
+      #dsModalPin:focus { border-color: #e11d48; }
+      #dsModalActions { display: flex; gap: 10px; }
+      .ds-m-btn {
+        flex: 1; padding: 12px; border-radius: 12px; border: none;
+        font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+      }
+      .ds-m-btn:active { opacity: 0.8; }
+      #dsModalCancel { background: #1e2536; color: #cbd5e1; }
+      #dsModalOk { background: #e11d48; color: #fff; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35); }
+    `;
+    document.head.appendChild(st);
+
+    var bg = document.createElement("div");
+    bg.id = "dsModalBg";
+    bg.innerHTML = `
+      <div id="dsModalCard">
+        <div id="dsModalHead"><span>👑</span><span>Кабинет ДС</span></div>
+        <div id="dsModalSub">Введите PIN-код руководителя сектора для доступа к сводке</div>
+        <input id="dsModalPin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" />
+        <div id="dsModalActions">
+          <button type="button" class="ds-m-btn" id="dsModalCancel">Отмена</button>
+          <button type="button" class="ds-m-btn" id="dsModalOk">Войти</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(bg);
+
+    var pinInput = document.getElementById("dsModalPin");
+    var pendingBtn = null;
+    var bypassPrompt = false;
+    var cachedPin = "";
+    var origPrompt = window.prompt;
+
+    window.prompt = function(msg, def) {
+      if (bypassPrompt) {
+        bypassPrompt = false;
+        return cachedPin;
+      }
+      return origPrompt.apply(window, arguments);
+    };
+
+    function closeDsModal() {
+      bg.style.display = "none";
+      pinInput.value = "";
+      pendingBtn = null;
+    }
+
+    function submitDsModal() {
+      var val = pinInput.value.trim();
+      if (!val || !pendingBtn) return;
+      var target = pendingBtn;
+      cachedPin = val;
+      bypassPrompt = true;
+      closeDsModal();
+      target.click();
+    }
+
+    document.getElementById("dsModalCancel").onclick = closeDsModal;
+    document.getElementById("dsModalOk").onclick = submitDsModal;
+    bg.onclick = function(e) { if (e.target === bg) closeDsModal(); };
+    pinInput.onkeydown = function(e) { if (e.key === "Enter") submitDsModal(); };
+
+    document.addEventListener("click", function(e) {
+      if (bypassPrompt) return;
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var txt = (btn.textContent || "").trim();
+      if (txt.includes("ДС") && !txt.includes("Пароль ДС") && !txt.includes("Выйти")) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        pendingBtn = btn;
+        bg.style.display = "flex";
+        setTimeout(function() { pinInput.focus(); }, 60);
+      }
+    }, true);
+  });
+
   if (window.WebApp && window.WebApp.ready) {
     window.WebApp.ready();
     if (window.WebApp.expand) window.WebApp.expand();

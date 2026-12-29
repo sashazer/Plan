@@ -211,7 +211,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       clone.json().then(function(data) {
         if (data && data.expired === true) {
           localStorage.setItem("sub_blocked", "1");
-          localStorage.removeItem("mts_plans_v1");
+          localStorage.removeItem("mts_plans_dynamic_v4");
           showLockScreen(data.error);
         } else if (data && data.ok === true && localStorage.getItem("sub_blocked") === "1") {
           localStorage.removeItem("sub_blocked");
@@ -231,14 +231,14 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         e.stopImmediatePropagation();
         e.preventDefault();
         try {
-          var raw = JSON.parse(localStorage.getItem("mts_plans_v1") || "{}");
+          var raw = JSON.parse(localStorage.getItem("mts_plans_dynamic_v4") || "{}");
           var offs = raw.offices || [];
           var secCode = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
           var secName = (window.__ALL_NAMES && window.__ALL_NAMES[secCode]) || "Сектор";
           var lines = ["📊 Сводка сектора (" + secName + "):"];
           offs.forEach(function(o) {
             var p = 0, f = 0, d = 0;
-            (o.items || []).forEach(function(it) { p += Number(it.plan||0); f += Number(it.fact||0); d += Number(it.day||0); });
+            (o.items || []).forEach(function(it) { p += Number(it.plan||0); f += Number(it.fact||0); d += Number(it.dayFact||it.day||0); });
             var pct = p > 0 ? Math.round((f / p) * 100) : 0;
             lines.push("• " + o.name + ": день " + d + " | мес " + f + "/" + p + " (" + pct + "%)");
           });
@@ -309,7 +309,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           var oPlan = 0, oFact = 0, oDay = 0;
           if (Array.isArray(off.items)) {
             off.items.forEach(function(it) {
-              var p = Number(it.plan || 0), f = Number(it.fact || 0), d = Number(it.day || 0);
+              var p = Number(it.plan || 0), f = Number(it.fact || 0), d = Number(it.dayFact || it.day || 0);
               oPlan += p; oFact += f; oDay += d;
               var kName = String(it.name || "KPI").trim();
               if (!kpiMap[kName]) kpiMap[kName] = { plan: 0, fact: 0, day: 0 };
@@ -513,7 +513,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         if (!anchor) return;
         var cur = localStorage.getItem("mts_sector_code_v1") || "";
         var opts = Object.keys(window.__ALL_URLS).map(function(k) {
-          return '<option value="' + k + '" ' + (k === cur ? 'selected' : '') + '>' + (window.__ALL_NAMES[k] || k) + ' (' + k + ')</option>';
+          return '<option value="' + k + '" ' + (k === cur ? 'selected' : '') + '>' + String(window.__ALL_NAMES[k] || k).replace(/</g, '&lt;') + ' (' + k + ')</option>';
         }).join("");
 
         var box = document.createElement("div");
@@ -612,7 +612,7 @@ const ADMIN_CODES = ['ADMIN', 'АДМИН'];
 let appState = loadAppState();
 let currentCat = 'ALL', dsTab = 'MONTH', editPlansMode = false, dsMode = false, adminMode = false;
 let sessionAdminPin = '', sessionDsPin = '';
-let serverPinsCache = {}, serverDefaultPin = '1111';
+let serverPinsCache = {}, serverDefaultPin = '__SERVER_ONLY__';
 let hideZeroOffices = false, autoSyncTimer = null, lastSnapshot = null;
 let snowOn = localStorage.getItem('mts_snow_v1') !== '0';
 let collapsedIds = JSON.parse(localStorage.getItem('mts_collapsed_v1') || '[]');
@@ -666,8 +666,8 @@ function setSyncMsg(txt, err) { syncStatus.textContent = txt; syncStatus.style.c
 async function checkServerAuth(role, code, pin) {
   const url = getCloudUrl();
   if (!url) {
-    if (role === 'ADMIN') return pin === '6921';
-    if (role === 'DS') return pin === '0000';
+    if (role === 'ADMIN') return pin === '__SERVER_ONLY__';
+    if (role === 'DS') return pin === '__SERVER_ONLY__';
     return true;
   }
   try {
@@ -686,7 +686,7 @@ async function fetchServerPins() {
     const res = await (await fetch(`${url}?action=getPins&adminPin=${encodeURIComponent(sessionAdminPin)}`, { redirect: 'follow' })).json();
     if (res && res.ok) {
       serverPinsCache = res.pins || {};
-      serverDefaultPin = res.defaultPin || '1111';
+      serverDefaultPin = res.defaultPin || '__SERVER_ONLY__';
       render();
     }
   } catch (e) {}

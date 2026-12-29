@@ -313,8 +313,10 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
     document.addEventListener("DOMContentLoaded", function() {
       renderSectorBadge();
-      var obs = new MutationObserver(function() { renderSectorBadge(); });
-      obs.observe(document.body, { childList: true, subtree: true });
+      setInterval(function() {
+        var b = document.getElementById("sectorOwnerBadge");
+        if (!b || !document.body.contains(b)) { renderSectorBadge(); }
+      }, 600);
     });
   })();
 

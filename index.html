@@ -378,7 +378,14 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         var el = targets[i];
         if (el.children.length > 0) continue;
         var txt = (el.textContent || "").trim();
-        if (txt === "Вход в систему" || txt === "Кабинет ДС" || txt === "👑 Кабинет ДС") {
+        if (txt === "Вход в систему" || txt === "Кабинет ДС" || txt === "👑 Кабинет ДС" || txt.startsWith("Планы ")) {
+          if (txt.startsWith("Планы ")) {
+            badge.innerHTML = "<span>👑</span><span>ДС: " + title + "</span>";
+            badge.style.margin = "2px 0 6px 0";
+          } else {
+            badge.innerHTML = "<span>👑</span><span>Сектор: " + title + "</span>";
+            badge.style.margin = "6px auto 4px";
+          }
           if (!el.parentElement.querySelector("#sectorOwnerBadge")) {
             el.insertAdjacentElement("afterend", badge);
           }

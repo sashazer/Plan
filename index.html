@@ -191,8 +191,8 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
-  window.__DR_PIN = "9999";
-  window.__DR_REGION = "Регион Сидоркина";
+  window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};
+  window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина", "pin": "9999"}, "dr_2": {"name": "Регион 2 (Чернов и др.)", "pin": "8888"}};
   (function(){
   function getParam() {
     var p = "";
@@ -203,14 +203,15 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       var up = new URLSearchParams(window.location.search);
       p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase();
     }
+    if (p === "dr") p = "dr_sidorkin";
     return p;
   }
 
-  function renderDRDashboard() {
+  function renderDRDashboard(regCode, regInfo) {
     document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;color:#f8fafc;font-family:sans-serif;padding:16px;box-sizing:border-box;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
       '<div><div style="font-size:11px;color:#fda4af;font-weight:700;text-transform:uppercase;">🌐 Директор региона</div>' +
-      '<div style="font-size:20px;font-weight:800;">' + (window.__DR_REGION || "Сводка региона") + '</div></div>' +
+      '<div style="font-size:20px;font-weight:800;">' + regInfo.name + '</div></div>' +
       '<button id="drRefreshBtn" style="background:#e11d48;color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;">🔄 Обновить</button></div>' +
       '<div id="drTotalCard" style="background:#161b29;border:1px solid rgba(225,29,72,0.4);border-radius:18px;padding:16px;margin-bottom:16px;">Загрузка...</div>' +
       '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">📦 Сводка по KPI региона</div>' +
@@ -224,9 +225,13 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       var listEl = document.getElementById("drSectorsList");
       var urls = window.__ALL_URLS || {};
       var names = window.__ALL_NAMES || {};
-      var keys = Object.keys(urls);
+      var secRegions = window.__ALL_REGIONS_MAP || {};
 
-      totalCard.innerHTML = '<div style="font-size:13px;color:#38bdf8;">⏳ Опрашиваем ' + keys.length + ' сектора(ов)...</div>';
+      var keys = Object.keys(urls).filter(function(c) {
+        return (secRegions[c] || "dr_sidorkin") === regCode;
+      });
+
+      totalCard.innerHTML = '<div style="font-size:13px;color:#38bdf8;">⏳ Опрашиваем ' + keys.length + ' сектора(ов) региона...</div>';
       kpiGrid.innerHTML = "";
       listEl.innerHTML = "";
 
@@ -240,6 +245,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           return { code: code, name: names[code] || code, offices: [] };
         }
       }));
+
       var regPlan = 0, regFact = 0, regDay = 0, regOffices = 0;
       var kpiMap = {}, sectorStats = [];
 
@@ -256,8 +262,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
               kpiMap[kName].plan += p; kpiMap[kName].fact += f; kpiMap[kName].day += d;
             });
           }
-          sPlan += oPlan; sFact += oFact; sDay += oDay;
-          officeDetails.push({ name: off.name || "ТТ", pct: oPlan > 0 ? Math.round((oFact / oPlan) * 100) : 0, day: oDay });
+          sPlan += oPlan; sFact += oFact; sDay += oDay;officeDetails.push({ name: off.name || "ТТ", pct: oPlan > 0 ? Math.round((oFact / oPlan) * 100) : 0, day: oDay });
         });
         regPlan += sPlan; regFact += sFact; regDay += sDay; regOffices += sec.offices.length;
         officeDetails.sort(function(a, b) { return a.pct - b.pct; });
@@ -281,6 +286,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           '<div style="font-size:11px;color:#94a3b8;">' + k.fact + ' / ' + k.plan + '</div>';
         kpiGrid.appendChild(box);
       });
+
       sectorStats.forEach(function(st) {
         var barColor = st.pct >= 90 ? "#4ade80" : (st.pct >= 70 ? "#facc15" : "#e11d48");
         var top3 = st.offices.slice(0, 3).map(function(o) {
@@ -299,23 +305,27 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   }
 
   function checkDRLaunch() {
-    if (getParam() !== "dr") return;
-    if (sessionStorage.getItem("dr_auth_ok") === "1") { renderDRDashboard(); return; }
+    var code = getParam();
+    var allDR = window.__DR_LIST || {};
+    if (!code || !allDR[code]) return;
+    var regInfo = allDR[code];
+
+    if (sessionStorage.getItem("dr_auth_" + code) === "1") { renderDRDashboard(code, regInfo); return; }
     if (document.getElementById("drAuthBg")) return;
 
     var bg = document.createElement("div");
-    bg.id = "drAuthBg";
-    bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
+    bg.id = "drAuthBg";bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
     bg.innerHTML = '<div style="background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;width:100%;max-width:330px;color:#fff;text-align:center;">' +
-      '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">Кабинет Директора Региона</div>' +
+      '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">' + regInfo.name + '</div>' +
+      '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Вход для Директора Региона</div>' +
       '<input id="drPinInp" type="password" inputmode="numeric" placeholder="••••" style="width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:14px;color:#fff;font-size:20px;letter-spacing:4px;text-align:center;margin:16px 0;" />' +
       '<button id="drAuthBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:15px;">Войти в регион</button>' +
       '<div id="drAuthErr" style="color:#f87171;font-size:12px;margin-top:10px;"></div></div>';
     document.body.appendChild(bg);
 
     document.getElementById("drAuthBtn").onclick = function() {
-      if (document.getElementById("drPinInp").value.trim() === String(window.__DR_PIN || "9999")) {
-        sessionStorage.setItem("dr_auth_ok", "1"); bg.remove(); renderDRDashboard();
+      if (document.getElementById("drPinInp").value.trim() === String(regInfo.pin)) {
+        sessionStorage.setItem("dr_auth_" + code, "1"); bg.remove(); renderDRDashboard(code, regInfo);
       } else {
         document.getElementById("drAuthErr").textContent = "❌ Неверный PIN-код директора";
       }

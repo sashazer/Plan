@@ -222,28 +222,23 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
     document.addEventListener("click", function(e) {
       if (bypass) return;
-      var el = e.target;
-      while (el && el !== document.body) {
-        var txt = (el.textContent || "").trim();
-        if (el.children.length <= 2) {
-          if (txt.includes("Вход для ДС") || txt === "👑 ДС" || txt === "ДС") {
-            e.stopImmediatePropagation(); e.preventDefault();
-            openPin(el, "👑 Кабинет ДС", "Введите PIN-код руководителя"); return;
-          }
-          if (txt === "Войти в точку" || txt === "Войти") {
-            var codeInp = document.querySelector("input");
-            var cv = codeInp ? codeInp.value.trim().toUpperCase() : "";
-            if (cv === "ADMIN" || cv === "АДМИН") {
-              e.stopImmediatePropagation(); e.preventDefault();
-              openPin(el, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
-            }
-            if (cv) {
-              e.stopImmediatePropagation(); e.preventDefault();
-              openPin(el, "🏪 Точка " + cv, "Введите пароль точки (или нажмите ОК, если без пароля)"); return;
-            }
-          }
+      var btn = e.target.closest("button") || e.target;
+      var txt = (btn.textContent || "").trim();
+      if (txt === "👑 Вход для ДС" || txt === "Вход для ДС" || txt === "👑 ДС" || txt === "ДС") {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openPin(btn, "👑 Кабинет ДС", "Введите PIN-код руководителя"); return;
+      }
+      if (txt === "Войти в точку" || txt === "Войти") {
+        var codeInp = document.querySelector("input");
+        var cv = codeInp ? codeInp.value.trim().toUpperCase() : "";
+        if (cv === "ADMIN" || cv === "АДМИН") {
+          e.stopImmediatePropagation(); e.preventDefault();
+          openPin(btn, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
         }
-        el = el.parentElement;
+        if (cv) {
+          e.stopImmediatePropagation(); e.preventDefault();
+          openPin(btn, "🏪 Точка " + cv, "Введите пароль точки (или нажмите ОК, если без пароля)"); return;
+        }
       }
     }, true);
 

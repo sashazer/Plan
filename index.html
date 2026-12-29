@@ -228,6 +228,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     var mSub = document.getElementById("dsModalSub");
 
     var pendingEl = null;
+    var allowEmptyPin = false;
     var bypassPrompt = false;
     var cachedPin = "";
     var origPrompt = window.prompt;
@@ -240,8 +241,9 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       return origPrompt.apply(window, arguments);
     };
 
-    function openCustomModal(el, icon, title, sub) {
+    function openCustomModal(el, icon, title, sub, allowEmpty) {
       pendingEl = el;
+      allowEmptyPin = !!allowEmpty;
       mIcon.textContent = icon;
       mTitle.textContent = title;
       mSub.textContent = sub;
@@ -257,17 +259,36 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
     function submitDsModal() {
       var val = pinInput.value.trim();
-      if (!val || !pendingEl) return;
-      var target = pendingEl;
+      if (!val && !allowEmptyPin) return;
+      if (!pendingEl) return;var target = pendingEl;
       cachedPin = val;
       bypassPrompt = true;
       closeDsModal();
-      target.click();}
+      target.click();
+    }
 
     document.getElementById("dsModalCancel").onclick = closeDsModal;
     document.getElementById("dsModalOk").onclick = submitDsModal;
     bg.onclick = function(e) { if (e.target === bg) closeDsModal(); };
     pinInput.onkeydown = function(e) { if (e.key === "Enter") submitDsModal(); };
+
+    function hasAdminInput() {
+      var inputs = document.querySelectorAll("input");
+      for (var i = 0; i < inputs.length; i++) {
+        if ((inputs[i].value || "").trim().toUpperCase() === "ADMIN") return true;
+      }
+      return false;
+    }
+
+    function getLoginOfficeCode() {
+      var inputs = document.querySelectorAll("input");
+      for (var i = 0; i < inputs.length; i++) {
+        var ph = (inputs[i].placeholder || "").toUpperCase();
+        var v = (inputs[i].value || "").trim().toUpperCase();
+        if ((ph.includes("КОД ТОЧКИ") || ph.includes("ОФИС")) && v && v !== "ADMIN") return v;
+      }
+      return "";
+    }
 
     document.addEventListener("click", function(e) {
       if (bypassPrompt) return;
@@ -279,35 +300,48 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           if (txt === "👑 ДС" || txt === "ДС" || txt === "👑 Кабинет ДС" || txt === "👑 Вход для ДС") {
             e.stopImmediatePropagation();
             e.preventDefault();
-            openCustomModal(el, "👑", "Кабинет ДС", "Введите PIN-код руководителя сектора");
+            openCustomModal(el, "👑", "Кабинет ДС", "Введите PIN-код руководителя сектора", false);
             return;
           }
-          // 2. Вход в Админку (кнопка ОК рядом с полем ADMIN)
-          if (txt === "ОК" || txt === "OK") {
-            var parentRow = el.parentElement;
-            var inp = parentRow ? parentRow.querySelector("input") : null;
-            if (inp && (inp.value || "").trim().toUpperCase() === "ADMIN") {
-              e.stopImmediatePropagation();
-              e.preventDefault();
-              openCustomModal(el, "🛡️", "Панель администратора", "Введите мастер-пароль Админа");
-              return;
-            }
+          // 2. Вход в Админку
+          if ((txt === "ОК" || txt === "OK") && hasAdminInput()) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            openCustomModal(el, "🛡️", "Панель администратора", "Введите мастер-пароль Админа", false);
+            return;
           }
-          // 3. Вход в точку (только если на эту точку в памяти установлен пароль)
+          // 3. Вход в точку
           if (txt === "Войти в точку" || txt === "Войти") {
-            var loginCard = el.closest("div");
-            var codeInp = loginCard ? loginCard.querySelector("input") : null;
-            var codeVal = codeInp ? (codeInp.value || "").trim().toUpperCase() : "";
-            var rawStore = localStorage.getItem("mts_plans_v1") || "";
-            if (codeVal && rawStore.includes('"pin"') && rawStore.includes(codeVal)) {
+            var codeVal = getLoginOfficeCode();
+            if (codeVal) {
               e.stopImmediatePropagation();
               e.preventDefault();
-              openCustomModal(el, "🏪", "Точка " + codeVal, "Введите пароль торговой точки");
+              openCustomModal(el, "🏪", "Точка " + codeVal, "Введите пароль торговой точки (если установлен)", true);
               return;
             }
           }
         }
         el = el.parentElement;
+      }
+    }, true);
+
+    // Перехват нажатия Enter в полях ввода
+    document.addEventListener("keydown", function(e) {
+      if (e.key !== "Enter" || bypassPrompt) return;
+      var inp = e.target;
+      if (!inp || inp.tagName !== "INPUT") return;
+      var val = (inp.value || "").trim().toUpperCase();
+      if (val === "ADMIN") {
+        var btns = document.querySelectorAll("button, div, span");
+        for (var i = 0; i < btns.length; i++) {
+          var t = (btns[i].textContent || "").trim();
+          if ((t === "ОК" || t === "OK") && btns[i].children.length === 0) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            openCustomModal(btns[i], "🛡️", "Панель администратора", "Введите мастер-пароль Админа", false);
+            return;
+          }
+        }
       }
     }, true);
   });

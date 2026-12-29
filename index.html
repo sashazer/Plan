@@ -150,7 +150,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 <script>
 (function(){
-  var SECTORS = {"gorbunov": "https://script.google.com/macros/s/AKfycbwo8zyvrrV5ROks-SEQpC7AvA3gj9YVsy_bRSEKDQsKKS4bJFZckTvI_Ngm18tiTEx3sA/exec", "chernov": "https://script.google.com/macros/s/AKfycbyRZ8J9u97A_VraQJRsGO_jfj4QwIsG9mL76HGwO_ltnnFva-cIOsW8uqD9Tq4S9ct2/exec", "tegenceva": "https://script.google.com/macros/s/AKfycbxW0rcXgY4TlX-D2KnJXIQkkO-4NZtDsVm_U7G2L70Brp6SMNS47wWZQQJmi9WQGstB/exec"};
+  var SECTORS = JSON.parse(decodeURIComponent(escape(atob("eyJnb3JidW5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYndvOHp5dnJyVjVST2tzLVNFUXBDN0F2QTNnajlZVnN5X2JSU0VLRFFzS0tTNGJKRlpja1R2SV9OZ20xOHRpVEV4M3NBL2V4ZWMiLCAiY2hlcm5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnlSWjhKOXU5N0FfVnJhUUpSc0dPX2pmajRRd0lzRzltTDc2SEd3T19sdG5uRnZhLWNJT3NXOHVxRDlUcTRTOWN0Mi9leGVjIiwgInRlZ2VuY2V2YSI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnhXMHJjWGdZNFRsWC1EMktuSlhJUWtrTy00Tlp0RHNWbV9VN0cyTDcwQnJwNlNNTlM0N3dXWlFRSm1pOVdRR3N0Qi9leGVjIn0="))));
   var NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
 
   function detectSector() {
@@ -191,9 +191,29 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
+  (function(){
+  var origFetch = window.fetch;
+  window.fetch = function() {
+    return origFetch.apply(this, arguments).then(function(res) {
+      var clone = res.clone();
+      clone.json().then(function(data) {
+        if (data && data.expired === true && !document.getElementById("subExpiredLock")) {
+          var lock = document.createElement("div");
+          lock.id = "subExpiredLock";
+          lock.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:99999999;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:sans-serif;text-align:center;";
+          lock.innerHTML = '<div style="background:#161b29;border:1px solid #e11d48;border-radius:20px;padding:28px 20px;max-width:340px;"><div style="font-size:36px;margin-bottom:10px;">⛔</div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">Доступ приостановлен</div><div style="font-size:13px;color:#94a3b8;line-height:1.5;">' + String(data.error || "Срок действия подписки сектора истёк. Обратитесь к администратору для продления.").replace(/</g, "&lt;") + '</div></div>';
+          document.body.appendChild(lock);
+        }
+      }).catch(function(){});
+      return res;
+    });
+  };
+})();
+
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};
   window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина"}, "dr_2": {"name": "Регион 2 (Чернов и др.)"}};
-  (function(){
+  function esc(s){return String(s||"").replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]});}
+(function(){
   function getParam() {
     var p = "";
     if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
@@ -211,7 +231,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;color:#f8fafc;font-family:sans-serif;padding:16px;box-sizing:border-box;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
       '<div><div style="font-size:11px;color:#fda4af;font-weight:700;text-transform:uppercase;">🌐 Директор региона</div>' +
-      '<div style="font-size:20px;font-weight:800;">' + regInfo.name + '</div></div>' +
+      '<div style="font-size:20px;font-weight:800;">' + esc(regInfo.name) + '</div></div>' +
       '<button id="drRefreshBtn" style="background:#e11d48;color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;">🔄 Обновить</button></div>' +
       '<div id="drTotalCard" style="background:#161b29;border:1px solid rgba(225,29,72,0.4);border-radius:18px;padding:16px;margin-bottom:16px;">Загрузка...</div>' +
       '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">📦 Сводка по KPI региона</div>' +
@@ -271,7 +291,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         var k = kpiMap[kName], kPct = k.plan > 0 ? Math.round((k.fact / k.plan) * 100) : 0;
         var box = document.createElement("div");
         box.style.cssText = "background:#141927;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px;";
-        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">' + kName + '</div>' +
+        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">' + esc(kName) + '</div>' +
           '<div style="display:flex;justify-content:space-between;"><b style="font-size:16px;color:#fff;">' + kPct + '%</b><span style="font-size:11px;color:#38bdf8;">+' + k.day + ' дн</span></div>' +
           '<div style="font-size:11px;color:#94a3b8;">' + k.fact + ' / ' + k.plan + '</div>';
         kpiGrid.appendChild(box);
@@ -280,11 +300,11 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       sectorStats.forEach(function(st) {
         var barColor = st.pct >= 90 ? "#4ade80" : (st.pct >= 70 ? "#facc15" : "#e11d48");
         var top3 = st.offices.slice(0, 3).map(function(o) {
-          return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);"><span>🏪 ' + o.name + '</span><span>День: <b>' + o.day + '</b> | Мес: <b>' + o.pct + '%</b></span></div>';
+          return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);"><span>🏪 ' + esc(o.name) + '</span><span>День: <b>' + o.day + '</b> | Мес: <b>' + o.pct + '%</b></span></div>';
         }).join("");
         var card = document.createElement("div");
         card.style.cssText = "background:#141927;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:14px;";
-        card.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;">👑 ' + st.name + ' (' + st.count + ' ТТ)</b><b style="font-size:16px;color:' + barColor + ';">' + st.pct + '%</b></div>' +
+        card.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;">👑 ' + esc(st.name) + ' (' + st.count + ' ТТ)</b><b style="font-size:16px;color:' + barColor + ';">' + st.pct + '%</b></div>' +
           '<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:8px;"><span>День: <b style="color:#38bdf8;">' + st.day + '</b></span><span>Мес: <b style="color:#fff;">' + st.fact + '</b> / ' + st.plan + '</span></div>' +
           (top3 ? '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Топ-3 отстающих ТТ:</div>' + top3 : '');
         listEl.appendChild(card);
@@ -307,7 +327,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     bg.id = "drAuthBg";
     bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
     bg.innerHTML = '<div style="background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;width:100%;max-width:330px;color:#fff;text-align:center;">' +
-      '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">' + regInfo.name + '</div>' +
+      '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">' + esc(regInfo.name) + '</div>' +
       '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Серверная авторизация ДР</div>' +'<input id="drPinInp" type="password" inputmode="numeric" placeholder="••••" style="width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:14px;color:#fff;font-size:20px;letter-spacing:4px;text-align:center;margin:16px 0;" />' +
       '<button id="drAuthBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:15px;">Войти в регион</button>' +
       '<div id="drAuthErr" style="color:#f87171;font-size:12px;margin-top:10px;"></div></div>';
@@ -338,6 +358,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 })();
 
 
+  
   document.addEventListener("DOMContentLoaded", function() {
     var st = document.createElement("style");
     st.textContent = "#mBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:999999;display:none;align-items:center;justify-content:center;padding:20px}#mCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff;font-family:sans-serif}#mTitle{font-size:17px;font-weight:700;margin-bottom:6px}#mSub{font-size:13px;color:#94a3b8;margin-bottom:14px;line-height:1.4}#mInp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:12px;color:#fff;font-size:18px;text-align:center;margin-bottom:16px;outline:none}#mBtns{display:flex;gap:10px}.mBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#mCan{background:#1e293b;color:#cbd5e1}#mOk{background:#e11d48;color:#fff}";
@@ -375,7 +396,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     function closeM() { bg.style.display = "none"; pending = null; }
     function submitM() {if (isAlert) { closeM(); return; }
       if (!pending) return;
-      cached = inp.value.trim();
+      cached = inp.value.trim(); if (cached) sessionStorage.setItem("adm_session_pin", cached);
       var t = pending; bypass = true; closeM(); t.click();
     }
 

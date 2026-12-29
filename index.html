@@ -228,6 +228,16 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         e.stopImmediatePropagation(); e.preventDefault();
         openPin(btn, "👑 Кабинет ДС", "Введите PIN-код руководителя"); return;
       }
+      if (txt === "ОК" || txt === "OK") {
+        var allInps = document.querySelectorAll("input");
+        for (var i = 0; i < allInps.length; i++) {
+          var v = (allInps[i].value || "").trim().toUpperCase();
+          if (v === "ADMIN" || v === "АДМИН") {
+            e.stopImmediatePropagation(); e.preventDefault();
+            openPin(btn, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
+          }
+        }
+      }
       if (txt === "Войти в точку" || txt === "Войти") {
         var codeInp = document.querySelector("input");
         var cv = codeInp ? codeInp.value.trim().toUpperCase() : "";

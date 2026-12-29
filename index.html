@@ -181,7 +181,10 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   var tries = 0;
   var poll = setInterval(function() {
     tries++;
-    if (detectSector()) clearInterval(poll);
+    if (detectSector()) {
+      clearInterval(poll);
+      if (typeof syncPull === "function" && typeof getActiveOffice === "function" && getActiveOffice()) syncPull(true);
+    }
     if (window.WebApp && window.WebApp.ready) {
       window.WebApp.ready();
       if (window.WebApp.expand) window.WebApp.expand();

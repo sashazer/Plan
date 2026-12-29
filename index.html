@@ -226,7 +226,10 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     var btn = e.target.closest("button") || e.target;
     var txt = (btn.textContent || "").trim();
     if (txt.includes("Скопировать отчёт")) {
-      var dsOpen = document.body.textContent.includes("Кабинет ДС") && !document.body.textContent.includes("За день");
+      var dsHeader = Array.from(document.querySelectorAll("div, h1, h2, span")).find(function(el) {
+        return el.children.length === 0 && (el.textContent || "").trim() === "Кабинет ДС" && el.offsetParent !== null;
+      });
+      var dsOpen = !!dsHeader;
       if (dsOpen) {
         e.stopImmediatePropagation();
         e.preventDefault();

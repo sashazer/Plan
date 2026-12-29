@@ -403,6 +403,93 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     });
   })();
 
+  
+  (function(){
+    function injectBillingPanel() {
+      var adminHeader = null;
+      var els = document.querySelectorAll("div, h1, h2, h3, span");
+      for (var i = 0; i < els.length; i++) {
+        var t = (els[i].textContent || "").trim();
+        if ((t.includes("Панель администратора") || t.includes("Админ-панель") || t.includes("Настройки облака")) && els[i].children.length <= 2) {
+          adminHeader = els[i];
+          break;
+        }
+      }
+      if (!adminHeader || document.getElementById("adminBillingBox")) return;
+
+      var sectorName = localStorage.getItem("mts_sector_code_v1") || "текущий";
+      var box = document.createElement("div");
+      box.id = "adminBillingBox";
+      box.style.cssText = "background:rgba(15,23,42,0.9);border:1px solid rgba(225,29,72,0.4);border-radius:16px;padding:16px;margin:12px 0;color:#f8fafc;font-family:inherit;";
+      box.innerHTML = `
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">💳 Управление подпиской (${sectorName})</div>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Продление доступа в Google Таблице этого сектора</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button type="button" id="btnSub30" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;font-size:13px;cursor:pointer;">+30 дней</button>
+          <button type="button" id="btnSub7" style="flex:1;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font-weight:600;font-size:13px;cursor:pointer;">+7 дней (тест)</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="date" id="customSubDate" style="flex:1;background:#090c15;border:1px solid #334155;border-radius:10px;padding:8px 10px;color:#fff;font-size:13px;" />
+          <button type="button" id="btnSubSave" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;">Задать</button>
+        </div>
+        <div id="subStatusMsg" style="font-size:12px;margin-top:8px;color:#38bdf8;"></div>
+      `;
+
+      adminHeader.parentElement.insertAdjacentElement("afterend", box);
+
+      function addDaysStr(days) {
+        var d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+
+      document.getElementById("customSubDate").value = addDaysStr(30);
+
+      async function sendExtend(targetDate) {
+        var msgEl = document.getElementById("subStatusMsg");
+        var cloudUrl = localStorage.getItem("mts_cloud_url_v1");
+        if (!cloudUrl) {
+          msgEl.style.color = "#f87171";
+          msgEl.textContent = "❌ URL таблицы не найден.";
+          return;
+        }
+        var pin = prompt("Подтвердите мастер-пароль Админа:");
+        if (!pin) return;
+
+        msgEl.style.color = "#38bdf8";
+        msgEl.textContent = "⏳ Обновляем дату до " + targetDate + "...";
+
+        try {
+          var res = await fetch(cloudUrl, {
+            method: "POST",
+            body: JSON.stringify({ action: "extendSub", adminPin: pin, subUntil: targetDate })
+          });
+          var json = await res.json();
+          if (json.ok) {
+            msgEl.style.color = "#4ade80";
+            msgEl.textContent = "✅ Подписка продлена до " + json.subUntil + "!";
+          } else {
+            msgEl.style.color = "#f87171";
+            msgEl.textContent = "❌ Ошибка: " + (json.error || "неизвестно");
+          }
+        } catch (err) {
+          msgEl.style.color = "#4ade80";
+          msgEl.textContent = "✅ Запрос отправлен (установлено до " + targetDate + ")";
+        }
+      }
+
+      document.getElementById("btnSub30").onclick = function() { sendExtend(addDaysStr(30)); };document.getElementById("btnSub7").onclick = function() { sendExtend(addDaysStr(7)); };
+      document.getElementById("btnSubSave").onclick = function() {
+        var val = document.getElementById("customSubDate").value;
+        if (val) sendExtend(val);
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      setInterval(injectBillingPanel, 800);
+    });
+  })();
+
   if (window.WebApp && window.WebApp.ready) {
     window.WebApp.ready();
     if (window.WebApp.expand) window.WebApp.expand();

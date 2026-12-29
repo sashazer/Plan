@@ -147,30 +147,47 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 </style>
 </head>
 <body>
-<script src="https://st.max.ru/js/max-web-app.js"></script>
+<script src="https://max.ru"></script>
 <script>
 (function(){
   var SECTORS = {"gorbunov": "https://script.google.com/macros/s/AKfycbwo8zyvrrV5ROks-SEQpC7AvA3gj9YVsy_bRSEKDQsKKS4bJFZckTvI_Ngm18tiTEx3sA/exec", "chernov": "https://script.google.com/macros/s/AKfycbyRZ8J9u97A_VraQJRsGO_jfj4QwIsG9mL76HGwO_ltnnFva-cIOsW8uqD9Tq4S9ct2/exec", "tegenceva": "https://script.google.com/macros/s/AKfycbxW0rcXgY4TlX-D2KnJXIQkkO-4NZtDsVm_U7G2L70Brp6SMNS47wWZQQJmi9WQGstB/exec"};
   var NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
-  var param = "";
-  if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
-    param = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
-  }
-  if (!param) {
-    var up = new URLSearchParams(window.location.search);
-    param = String(up.get("startapp") || up.get("sector") || "").trim().toLowerCase();
-  }
-  if (param && SECTORS[param]) {
-    if (localStorage.getItem("mts_cloud_url_v1") !== SECTORS[param]) {
-      localStorage.clear();
-      localStorage.setItem("mts_cloud_url_v1", SECTORS[param]);
+
+  function detectSector() {
+    var p = "";
+    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
+      p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
     }
-    localStorage.setItem("mts_sector_code_v1", param);
+    if (!p) {
+      var up = new URLSearchParams(window.location.search);
+      p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase();
+    }
+    if (!p && window.location.hash) {
+      var hp = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      p = String(hp.get("startapp") || hp.get("WebAppStartParam") || hp.get("sector") || "").trim().toLowerCase();
+    }
+    if (p && SECTORS[p]) {
+      if (localStorage.getItem("mts_cloud_url_v1") !== SECTORS[p]) {
+        localStorage.clear();
+        localStorage.setItem("mts_cloud_url_v1", SECTORS[p]);
+      }
+      localStorage.setItem("mts_sector_code_v1", p);
+      return true;
+    }
+    return false;
   }
-  if (window.WebApp && window.WebApp.ready) {
-    window.WebApp.ready();
-    if (window.WebApp.expand) window.WebApp.expand();
-  }
+
+  detectSector();
+  var tries = 0;
+  var poll = setInterval(function() {
+    tries++;
+    if (detectSector()) clearInterval(poll);
+    if (window.WebApp && window.WebApp.ready) {
+      window.WebApp.ready();
+      if (window.WebApp.expand) window.WebApp.expand();
+    }
+    if (tries > 20) clearInterval(poll);
+  }, 150);
 
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;

@@ -257,6 +257,100 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       }
     }
   }, true);
+
+  // 4. Универсальные тёмные окна для внутренних действий (создание ТТ, KPI, сброс, смена PIN)
+  document.addEventListener("DOMContentLoaded", function() {
+    var st = document.createElement("style");
+    st.textContent = "#uDlgBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:9999998;display:none;align-items:center;justify-content:center;padding:20px;font-family:sans-serif}#uDlgCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff}#uDlgTitle{font-size:16px;font-weight:700;margin-bottom:12px}#uDlgFields{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.u-inp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:11px 12px;color:#fff;font-size:14px;outline:none}#uDlgBtns{display:flex;gap:10px}.uBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#uCan{background:#1e293b;color:#cbd5e1}#uOk{background:#e11d48;color:#fff}";
+    document.head.appendChild(st);
+
+    var bg = document.createElement("div");
+    bg.id = "uDlgBg";
+    bg.innerHTML = '<div id="uDlgCard"><div id="uDlgTitle"></div><div id="uDlgFields"></div><div id="uDlgBtns"><button id="uCan" class="uBtn">Отмена</button><button id="uOk" class="uBtn">Готово</button></div></div>';
+    document.body.appendChild(bg);
+
+    var titleEl = document.getElementById("uDlgTitle"), fieldsEl = document.getElementById("uDlgFields");
+    var activeBtn = null, bypassNative = false, answerQueue = [], isConfirmMode = false;
+    var basePrompt = window.prompt, baseConfirm = window.confirm;
+
+    window.prompt = function() {
+      if (bypassNative && answerQueue.length > 0) {
+        var val = answerQueue.shift();
+        if (answerQueue.length === 0) bypassNative = false;
+        return val;
+      }
+      return basePrompt.apply(window, arguments);
+    };
+
+    window.confirm = function() {
+      if (bypassNative) {
+        bypassNative = false;
+        return true;
+      }
+      return baseConfirm.apply(window, arguments);
+    };
+
+    function openUniversalDialog(btn, title, inputsSpec, confirmOnly) {
+      activeBtn = btn; isConfirmMode = !!confirmOnly;
+      titleEl.textContent = title;
+      fieldsEl.innerHTML = "";
+      (inputsSpec || []).forEach(function(spec, idx) {
+        var inp = document.createElement("input");
+        inp.className = "u-inp";
+        inp.type = spec.type || "text";
+        inp.placeholder = spec.ph || "";
+        inp.value = spec.def || "";
+        inp.dataset.idx = idx;
+        fieldsEl.appendChild(inp);
+      });
+      bg.style.display = "flex";
+      var first = fieldsEl.querySelector("input");
+      if (first) setTimeout(function() { first.focus(); }, 50);
+    }
+
+    document.getElementById("uCan").onclick = function() { bg.style.display = "none"; activeBtn = null; };
+    document.getElementById("uOk").onclick = function() {
+      if (!activeBtn) return;
+      var inps = Array.from(fieldsEl.querySelectorAll("input"));
+      if (!isConfirmMode) {
+        var vals = inps.map(function(i) { return i.value.trim(); });
+        if (vals.some(function(v, idx) { return !v && !inps[idx].placeholder.includes("необязательно"); })) return;
+        answerQueue = vals;
+      }
+      var target = activeBtn;
+      bg.style.display = "none"; activeBtn = null;
+      bypassNative = true;
+      target.click();
+    };
+
+    document.addEventListener("click", function(e) {
+      if (bypassNative || e.target.closest("#uDlgBg") || e.target.closest("#mBg")) return;
+      var btn = e.target.closest("button") || e.target;
+      var t = (btn.textContent || "").trim();
+      if (btn.children.length > 2) return;
+
+      if (t.includes("Создать новую точку") || t.includes("Добавить точку")) {e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "🏪 Новая торговая точка", [{ ph: "Код точки (например, I782)" }]);
+      } else if (t.includes("Добавить новый план") || t.includes("Добавить показатель")) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "📊 Новый показатель (KPI)", [
+          { ph: "Название (например, Сим-карты)" },
+          { ph: "Категория (например, Связь)", def: "Основные" },
+          { ph: "План на месяц (число)", type: "number" }
+        ]);
+      } else if (t.includes("Сменить PIN") || t.includes("Изменить PIN") || t.includes("Пароль ДС")) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "🔐 Новый PIN-код", [{ ph: "Введите новый PIN (4 цифры)", type: "password" }]);
+      } else if (t.includes("Сбросить смену") || t.includes("Сбросить день")) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "🔄 Обнулить продажи за день?", [], true);
+      } else if (t.includes("Закрыть месяц") || t.includes("Сбросить месяц") || t.includes("Удалить точку")) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        openUniversalDialog(btn, "⚠️ Подтвердите действие (необратимо)", [], true);
+      }
+    }, true);
+  });
+
 })();
 
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};

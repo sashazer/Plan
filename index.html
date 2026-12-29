@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Планы • МТС</title>
+<style>
+:root{--bg:#03050a;--card:rgba(14,20,34,.84);--sub:rgba(6,9,17,.88);--text:#f8fafc;--muted:#94a3b8;--border:rgba(255,255,255,.11);--red:#ff1726;--red-soft:rgba(227,6,19,.2);--green:#10b981;--green-soft:rgba(34,197,94,.18);--amber:#f59e0b;--amber-soft:rgba(245,158,11,.18);--blue:#38bdf8;--blue-soft:rgba(56,189,248,.16)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 15% -5%,rgba(255,23,38,.26) 0%,transparent 45%),radial-gradient(circle at 85% 12%,rgba(56,189,248,.16) 0%,transparent 42%),#03050a;background-attachment:fixed;color:var(--text);font-variant-numeric:tabular-nums;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.container{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:5px;position:relative;z-index:2}
+.hidden{display:none!important}
+.snow-wrap{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.snow-wrap.off{display:none}
+.flake{position:absolute;top:-24px;color:rgba(255,255,255,.26);user-select:none;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-24px) rotate(0deg)}100%{transform:translateY(105vh) rotate(360deg)}}
+.hero-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff2635 0%,#c40410 48%,#470005 100%);color:#fff;border-radius:16px;padding:8px 9px;border:1px solid rgba(255,255,255,.3);box-shadow:0 12px 30px rgba(227,6,19,.4)}
+.profile-bar{display:flex;align-items:center;gap:4px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}
+.brand-tag{background:#fff;color:var(--red);font-size:10px;font-weight:900;padding:3.5px 7px;border-radius:7px;letter-spacing:.5px;cursor:pointer;flex-shrink:0}
+.brand-tag.snow-muted{opacity:.65;filter:grayscale(.4)}
+.office-input{flex:1;min-width:65px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 7px;font-size:12px;font-weight:900;color:#fff;outline:none;text-transform:uppercase}
+.p-btn{height:25px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.16);color:#fff;font-size:10.5px;font-weight:800;cursor:pointer;flex-shrink:0}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.title{font-size:14.5px;font-weight:900;margin:0}
+.header-btns{display:flex;gap:3.5px;flex-wrap:wrap;align-items:center}
+.icon-btn{border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;padding:3px 6px;font-size:10px;font-weight:800;cursor:pointer}
+.icon-btn.active{background:#fff;color:#d90411;border-color:#fff}
+.summary-box{background:rgba(4,6,12,.45);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:5px 8px;margin-bottom:6px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;margin-bottom:4px}
+.hero-track{position:relative;height:5px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+.hero-fill{height:100%;border-radius:999px;transition:width .3s ease}
+.days-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.day-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:3px;text-align:center}
+.day-label{font-size:8.5px;color:rgba(255,255,255,.85);font-weight:700}
+.day-val{font-size:12.5px;font-weight:900;color:#fde047}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px 0;position:sticky;top:0;z-index:10;background:rgba(3,5,10,.92)}
+.ds-tabs{grid-template-columns:repeat(3,1fr)}
+.tab{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:5px 4px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer;text-align:center}
+.tab.active{background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border-color:rgba(255,255,255,.3)}
+.kpi-card,.day-card{background:linear-gradient(160deg,rgba(18,25,42,.9),rgba(10,14,24,.94));border-radius:12px;padding:6px 8px;border:1px solid var(--border);border-left:3.5px solid var(--red);display:flex;flex-direction:column;gap:4px}
+.card-ok{border-color:rgba(16,185,129,.35)!important;border-left-color:#10b981!important}
+.card-warn{border-color:rgba(245,158,11,.35)!important;border-left-color:#f59e0b!important}
+.card-bad{border-color:rgba(255,23,38,.3)!important;border-left-color:#ff1726!important}
+.kpi-card.collapsed .metrics-row,.kpi-card.collapsed .controls-row{display:none}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:4px;cursor:pointer}
+.kpi-name-wrap{display:flex;align-items:center;gap:4px;min-width:0}
+.cat-dot{font-size:8px;font-weight:900;padding:2px 5px;border-radius:5px;text-transform:uppercase;flex-shrink:0}
+.cat-mts{background:var(--red-soft);color:#ff6b75}
+.cat-mp{background:var(--amber-soft);color:#fbbf24}
+.cat-bank{background:var(--blue-soft);color:#38bdf8}
+.kpi-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-right{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.mini-stat{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.pct-pill{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px}
+.status-ok{background:var(--green-soft);color:#4ade80}
+.status-bad{background:var(--red-soft);color:#ff5c67}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--sub);border-radius:8px;padding:3.5px 2px;text-align:center;border:1px solid var(--border)}
+.m-label{font-size:7.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.m-val{font-size:10px;font-weight:900;margin-top:1px}
+.plan-edit-input{width:100%;text-align:center;border:1px solid var(--blue);border-radius:5px;background:var(--bg);font-size:10.5px;font-weight:800;color:var(--blue);padding:1px}
+.controls-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.fact-box{display:flex;align-items:center;gap:4px;background:var(--sub);border:1px solid var(--border);border-radius:8px;padding:3px 6px;flex:1}
+.fact-box span{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.fact-input{width:100%;border:none;background:transparent;font-size:12px;font-weight:900;color:var(--text);outline:none;min-width:0}
+.btn-group{display:flex;gap:3px}
+.btn{border:none;border-radius:7px;height:24px;min-width:28px;padding:0 5px;font-size:10px;font-weight:800;cursor:pointer}
+.btn:active{transform:scale(.92)}
+.btn-minus{background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.12)}
+.btn-plus{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+.btn-day{background:var(--blue-soft);color:var(--blue);border:1px solid rgba(56,189,248,.3)}
+.day-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:4.5px 7px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.btn-add-kpi{width:100%;background:var(--blue-soft);color:var(--blue);border:1px dashed rgba(56,189,248,.5);padding:7px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px 0;position:sticky;top:0;z-index:10;background:rgba(3,5,10,.92)}
+.ds-tabs{grid-template-columns:repeat(3,1fr)}
+.tab{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:5px 4px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer;text-align:center}
+.tab.active{background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border-color:rgba(255,255,255,.3)}
+.kpi-card,.day-card{background:linear-gradient(160deg,rgba(18,25,42,.9),rgba(10,14,24,.94));border-radius:12px;padding:6px 8px;border:1px solid var(--border);border-left:3.5px solid var(--red);display:flex;flex-direction:column;gap:4px}
+.card-ok{border-color:rgba(16,185,129,.35)!important;border-left-color:#10b981!important}
+.card-warn{border-color:rgba(245,158,11,.35)!important;border-left-color:#f59e0b!important}
+.card-bad{border-color:rgba(255,23,38,.3)!important;border-left-color:#ff1726!important}
+.kpi-card.collapsed .metrics-row,.kpi-card.collapsed .controls-row{display:none}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:4px;cursor:pointer}
+.kpi-name-wrap{display:flex;align-items:center;gap:4px;min-width:0}
+.cat-dot{font-size:8px;font-weight:900;padding:2px 5px;border-radius:5px;text-transform:uppercase;flex-shrink:0}
+.cat-mts{background:var(--red-soft);color:#ff6b75}
+.cat-mp{background:var(--amber-soft);color:#fbbf24}
+.cat-bank{background:var(--blue-soft);color:#38bdf8}
+.kpi-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-right{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.mini-stat{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.pct-pill{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px}
+.status-ok{background:var(--green-soft);color:#4ade80}
+.status-bad{background:var(--red-soft);color:#ff5c67}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--sub);border-radius:8px;padding:3.5px 2px;text-align:center;border:1px solid var(--border)}
+.m-label{font-size:7.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.m-val{font-size:10px;font-weight:900;margin-top:1px}
+.plan-edit-input{width:100%;text-align:center;border:1px solid var(--blue);border-radius:5px;background:var(--bg);font-size:10.5px;font-weight:800;color:var(--blue);padding:1px}
+.controls-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.fact-box{display:flex;align-items:center;gap:4px;background:var(--sub);border:1px solid var(--border);border-radius:8px;padding:3px 6px;flex:1}
+.fact-box span{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.fact-input{width:100%;border:none;background:transparent;font-size:12px;font-weight:900;color:var(--text);outline:none;min-width:0}
+.btn-group{display:flex;gap:3px}
+.btn{border:none;border-radius:7px;height:24px;min-width:28px;padding:0 5px;font-size:10px;font-weight:800;cursor:pointer}
+.btn:active{transform:scale(.92)}
+.btn-minus{background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.12)}
+.btn-plus{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}
+.btn-day{background:var(--blue-soft);color:var(--blue);border:1px solid rgba(56,189,248,.3)}
+.day-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:4.5px 7px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.btn-add-kpi{width:100%;background:var(--blue-soft);color:var(--blue);border:1px dashed rgba(56,189,248,.5);padding:7px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}
+.footer-actions{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.sync-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.btn-primary{width:100%;background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border:1px solid rgba(255,255,255,.22);padding:9.5px;border-radius:11px;font-size:12px;font-weight:900;cursor:pointer}
+.btn-primary.copied-ok{background:linear-gradient(135deg,#10b981,#059669)}
+.btn-secondary{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px;border-radius:9px;font-size:10.5px;font-weight:800;cursor:pointer}
+.btn-cloud-up{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3);color:#38bdf8}
+.btn-cloud-down{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#4ade80}
+.sync-status{text-align:center;font-size:9.5px;color:var(--muted);font-weight:700}
+.ds-sec-row{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 1px}
+.ds-sec-title{font-size:9.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.ds-filter-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;font-size:9px;font-weight:800;padding:2.5px 7px;border-radius:999px;cursor:pointer}
+.ds-filter-chip.active{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.45);color:#38bdf8}
+.ds-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ds-tile{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5.5px;cursor:pointer;display:flex;flex-direction:column;gap:2.5px;border-top:2.5px solid #ff1726}
+.ds-tile.ok{border-top-color:#22c55e;background:linear-gradient(180deg,rgba(34,197,94,.12),var(--card) 70%)}
+.ds-tile.warn{border-top-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.12),var(--card) 70%)}
+.ds-grid .ds-tile:last-child:nth-child(4n+1){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 11px}
+.ds-tile-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ds-tile-code{font-size:11px;font-weight:900}
+.ds-tile-lag{font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--red-soft);color:#ff5c67}
+.ds-tile-lag.ok{background:var(--green-soft);color:#4ade80}
+.ds-tile-pct{font-size:12.5px;font-weight:900}
+.ds-grp{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ds-grp-head{padding:6px 9px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.03);font-size:11px;font-weight:900}
+.ds-grp-item{padding:5px 9px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);font-size:11px}
+.lock-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 8%,#6b0512 0%,#1c050c 46%,#05070e 86%);display:flex;align-items:center;justify-content:center;padding:16px}
+.lock-card{width:100%;max-width:360px;background:linear-gradient(165deg,rgba(36,13,23,.96),rgba(12,17,30,.98));border:1.5px solid rgba(253,224,71,.4);border-radius:24px;padding:20px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.88)}
+.lock-logo{display:inline-block;background:linear-gradient(135deg,#ff1f2d,#b8040f);color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;margin-bottom:10px}
+.lock-title{font-size:19px;font-weight:900;margin:0 0 6px;color:#fde047}
+.lock-sub{font-size:11.5px;color:#cbd5e1;margin:0 0 14px;font-weight:600}
+.lock-input{width:100%;background:rgba(5,7,14,.75);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:11px;font-size:15px;font-weight:900;color:#fff;text-align:center;text-transform:uppercase;outline:none;margin-bottom:10px}
+.lock-btn-main{width:100%;background:linear-gradient(135deg,#ff2432,#b8040f);color:#fff;border:1px solid rgba(253,224,71,.4);border-radius:12px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;margin-bottom:8px}
+.lock-btn-ds{width:100%;background:rgba(253,224,71,.14);border:1px solid rgba(253,224,71,.4);color:#fde047;border-radius:12px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer}
+.undo-btn,.top-btn{position:fixed;bottom:14px;z-index:90;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900;cursor:pointer;opacity:0;pointer-events:none;transition:.2s}
+.undo-btn{left:12px;background:#1e293b;border:1.5px solid #fde047;color:#fde047}
+.top-btn{right:12px;background:#e30613;border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.undo-btn.show,.top-btn.show{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<script>
+const DEFAULT_CLOUD_URL = '';
+const DEFAULT_ITEMS = [
+  {id:1,cat:'МТС',name:'Сим прод.',plan:48,fact:0,dayFact:0,step:1},
+  {id:2,cat:'МТС',name:'Сим разд.',plan:14,fact:0,dayFact:0,step:1},
+  {id:3,cat:'МТС',name:'СГ',plan:24,fact:0,dayFact:0,step:1},
+  {id:4,cat:'МТС',name:'Абонементы',plan:8,fact:0,dayFact:0,step:1},
+  {id:5,cat:'МТС',name:'MNP',plan:10,fact:0,dayFact:0,step:1},
+  {id:6,cat:'МТС',name:'ФС',plan:1,fact:0,dayFact:0,step:1},
+  {id:7,cat:'МТС',name:'NBA',plan:34969,fact:0,dayFact:0,step:500},
+  {id:8,cat:'МП',name:'Страхование',plan:3067,fact:0,dayFact:0,step:500},
+  {id:9,cat:'МП',name:'Kaspersky',plan:2943,fact:0,dayFact:0,step:500},
+  {id:10,cat:'МП',name:'Huawei',plan:17560,fact:0,dayFact:0,step:1000},
+  {id:11,cat:'МП',name:'Samsung',plan:100699,fact:0,dayFact:0,step:5000},
+  {id:12,cat:'МП',name:'Трейд-ин',plan:1,fact:0,dayFact:0,step:1},
+  {id:13,cat:'МП',name:'Выкуп БУ',plan:1,fact:0,dayFact:0,step:1},
+  {id:14,cat:'МП',name:'ФС (МП)',plan:1,fact:0,dayFact:0,step:1},
+  {id:15,cat:'МП',name:'Подписка ОП',plan:1,fact:0,dayFact:0,step:1},
+  {id:16,cat:'Банк',name:'КредОборот',plan:59427,fact:0,dayFact:0,step:5000},
+  {id:17,cat:'Банк',name:'КК выдача',plan:1,fact:0,dayFact:0,step:1},
+  {id:18,cat:'Банк',name:'ДК актив',plan:2,fact:0,dayFact:0,step:1}
+];
+const STORAGE_KEY = 'mts_plans_dynamic_v4';
+const CLOUD_URL_KEY = 'mts_cloud_url_v1';
+const NO_PASS = '__NO_PASS__';
+const ADMIN_CODES = ['ADMIN', 'АДМИН'];
+
+let appState = loadAppState();
+let currentCat = 'ALL', dsTab = 'MONTH', editPlansMode = false, dsMode = false, adminMode = false;
+let sessionAdminPin = '', sessionDsPin = '';
+let serverPinsCache = {}, serverDefaultPin = '1111';
+let hideZeroOffices = false, autoSyncTimer = null, lastSnapshot = null;
+let snowOn = localStorage.getItem('mts_snow_v1') !== '0';
+let collapsedIds = JSON.parse(localStorage.getItem('mts_collapsed_v1') || '[]');
+
+function getSectorCodes() {
+  return appState.offices.map(o => String(o.name || '').trim().toUpperCase()).filter(c => c && !ADMIN_CODES.includes(c));
+}
+function getCalendarInfo() {
+  const d = new Date();
+  return { total: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), passed: d.getDate() };
+}
+function createOfficeData(name) {
+  const c = getCalendarInfo();
+  return { id: 'off_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: String(name).trim().toUpperCase(), daysTotal: c.total, daysPassed: c.passed, updatedAt: Date.now(), items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)) };
+}
+function loadAppState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (s && Array.isArray(s.offices)) return s;
+  } catch (e) {}
+  return { activeId: '', offices: [] };
+}
+function saveState(noPush) {
+  const active = getActiveOffice();
+  if (!noPush && active) active.updatedAt = Date.now();
+  if (!noPush && dsMode) {
+    appState.offices.forEach(o => { if (!ADMIN_CODES.includes(o.name)) o.updatedAt = Date.now(); });
+  }
+  if (!noPush) {
+    lastSnapshot = JSON.stringify(appState);
+    undoBtn.classList.add('show');
+    clearTimeout(window._undoT);
+    window._undoT = setTimeout(() => undoBtn.classList.remove('show'), 5000);
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  if (!noPush && getCloudUrl()) {
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => syncPush(true), 1800);
+  }
+}
+function getActiveOffice() {
+  const off = appState.offices.find(o => o.id === appState.activeId) || null;
+  if (off) { const c = getCalendarInfo(); off.daysTotal = c.total; off.daysPassed = c.passed; }
+  return off;
+}
+function fmt(n) { return Math.round(n).toLocaleString('ru-RU'); }
+function el(tag, cls, txt) { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; }
+function cell(lbl, val, col) { const b = el('div'); b.append(el('div', 'm-label', lbl), el('div', 'm-val', val)); if (col) b.lastChild.style.color = col; return b; }
+function getCloudUrl() { return (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL).trim(); }
+function setSyncMsg(txt, err) { syncStatus.textContent = txt; syncStatus.style.color = err ? '#ff4d5a' : 'var(--muted)'; }
+async function checkServerAuth(role, code, pin) {
+  const url = getCloudUrl();
+  if (!url) {
+    if (role === 'ADMIN') return pin === '6921';
+    if (role === 'DS') return pin === '0000';
+    return true;
+  }
+  try {
+    const q = `?action=auth&role=${encodeURIComponent(role)}&code=${encodeURIComponent(code || '')}&pin=${encodeURIComponent(pin || '')}`;
+    const res = await (await fetch(url + q, { redirect: 'follow' })).json();
+    return Boolean(res && res.ok);
+  } catch (e) {
+    alert('Ошибка соединения с сервером проверки пароля!');
+    return false;
+  }
+}
+async function fetchServerPins() {
+  const url = getCloudUrl();
+  if (!url || !sessionAdminPin) return;
+  try {
+    const res = await (await fetch(`${url}?action=getPins&adminPin=${encodeURIComponent(sessionAdminPin)}`, { redirect: 'follow' })).json();
+    if (res && res.ok) {
+      serverPinsCache = res.pins || {};
+      serverDefaultPin = res.defaultPin || '1111';
+      render();
+    }
+  } catch (e) {}
+}
+async function updateServerPin(authPin, target, newPin) {
+  const url = getCloudUrl();
+  if (!url) { alert('Сначала укажите URL таблицы!'); return false; }
+  try {
+    const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'updatePin', authPin, target, newPin }) })).json();
+    if (res && res.ok) return true;
+    alert(res.error || 'Ошибка обновления пароля');
+    return false;
+  } catch (e) { alert('Ошибка сети при смене пароля'); return false; }
+}
+async function syncPush(isAuto) {
+  const url = getCloudUrl();
+  if (!url) { if (!isAuto) alert('Сначала укажите URL таблицы в Админ-панели!'); return; }
+  setSyncMsg('⏳ Отправка...');
+  try {
+    const payload = dsMode ? { action: 'pushSector', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
+    const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) })).json();
+    if (res && res.ok) setSyncMsg('✅ Сохранено (' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + ')');
+    else setSyncMsg('⚠️ Ошибка скрипта: ' + (res?.error || 'неизвестно'), true);
+  } catch (e) { setSyncMsg('❌ Ошибка сети', true); }
+}
+async function importFromCloud() {
+  const url = getCloudUrl();
+  if (!url) { alert('Сначала укажите URL таблицы в Админ-панели!'); return; }
+  setSyncMsg('⏳ Проверка таблицы...');
+  try {
+    const data = await (await fetch(url + '?action=pullSector', { redirect: 'follow' })).json();
+    if (!data || !data.ok || !Array.isArray(data.offices)) { alert('В таблице пока нет сохранённых точек.'); return; }
+    const existing = getSectorCodes();
+    const fresh = data.offices.filter(r => { const c = String(r.name || '').trim().toUpperCase(); return c && !ADMIN_CODES.includes(c) && !existing.includes(c); });
+    if (!fresh.length) { alert('Все точки из таблицы уже добавлены на этом устройстве.'); setSyncMsg(''); return; }
+    const names = fresh.map(r => String(r.name).trim().toUpperCase()).join(', ');
+    if (!confirm('Найдены новые точки в таблице:\n' + names + '\n\nДобавить их в Кабинет ДС?')) { setSyncMsg(''); return; }
+    fresh.forEach(r => {
+      const code = String(r.name).trim().toUpperCase();
+      appState.offices.push(Object.assign(createOfficeData(code), { updatedAt: r.updatedAt || Date.now(), items: r.items || JSON.parse(JSON.stringify(DEFAULT_ITEMS)) }));
+    });
+    saveState(true); render();
+    setSyncMsg('✅ Добавлено точек: ' + fresh.length);
+  } catch (e) { setSyncMsg('❌ Ошибка: ' + e.message, true); }
+}
+async function syncPull(isAuto) {
+  const url = getCloudUrl();
+  if (!url) { if (!isAuto) alert('Сначала укажите URL таблицы в Админ-панели!'); return; }
+  setSyncMsg('⏳ Проверка обновлений...');
+  try {
+    const st = getActiveOffice();
+    const q = dsMode ? '?action=pullSector' : '?action=pullOffice&code=' + encodeURIComponent(st.name);
+    const data = await (await fetch(url + q, { redirect: 'follow' })).json();
+    if (data && data.ok) {
+      let updatedCount = 0;
+      if (dsMode && Array.isArray(data.offices)) {
+        data.offices.forEach(r => {
+          const code = String(r.name || '').trim().toUpperCase();
+          const l = appState.offices.find(o => o.name === code);
+          if (l) {
+            const localTs = Number(l.updatedAt) || 0, serverTs = Number(r.updatedAt) || 0;
+            if (!isAuto || serverTs >= localTs) { l.daysTotal = r.daysTotal; l.daysPassed = r.daysPassed; l.items = r.items; l.updatedAt = serverTs; updatedCount++; }
+          }
+        });
+      } else if (data.office && st) {
+        const localTs = Number(st.updatedAt) || 0, serverTs = Number(data.office.updatedAt) || 0;
+        if (!isAuto || serverTs >= localTs) { st.items = data.office.items; st.updatedAt = serverTs; updatedCount++; }
+        else { syncPush(true); return; }
+      }
+      saveState(true); render();
+      setSyncMsg(updatedCount ? '✅ Обновлено (' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + ')' : '✓ Актуально');
+    } else setSyncMsg('⚠️ Нет данных в таблице', true);
+  } catch (e) { setSyncMsg('❌ ' + e.message, true); }
+}
+const snowWrap = el('div', snowOn ? 'snow-wrap' : 'snow-wrap off'); document.body.appendChild(snowWrap);
+for (let s = 0; s < 20; s++) {
+  const fl = el('div', 'flake', '❄'); fl.style.left = Math.round(Math.random() * 98) + '%';
+  fl.style.fontSize = (10 + Math.round(Math.random() * 10)) + 'px';
+  fl.style.animationDuration = (7 + Math.round(Math.random() * 9)) + 's'; snowWrap.appendChild(fl);
+}
+const lockScreen = el('div', 'lock-screen hidden');
+const lockCard = el('div', 'lock-card');
+const clockLock = el('div', 'mini-stat'); clockLock.style.color = '#fde047'; clockLock.style.marginBottom = '8px';
+const lockInp = el('input', 'lock-input'); lockInp.placeholder = 'Введите код точки';
+const lockBtnEnter = el('button', 'lock-btn-main', 'Войти в точку');
+const lockBtnDs = el('button', 'lock-btn-ds', '👑 Вход для ДС');
+lockCard.append(el('div', 'lock-logo', 'МТС • ТРЕКЕР ПЛАНОВ'), clockLock, el('h2', 'lock-title', 'Вход в систему'), el('p', 'lock-sub', 'Введите код вашей торговой точки'), lockInp, lockBtnEnter, lockBtnDs);
+lockScreen.appendChild(lockCard); document.body.appendChild(lockScreen);
+
+const root = el('div', 'container'); document.body.appendChild(root);
+const hero = el('div', 'hero-card');
+const pBar = el('div', 'profile-bar');
+const brandTag = el('span', 'brand-tag' + (snowOn ? '' : ' snow-muted'), 'МТС');
+brandTag.onclick = () => { snowOn = !snowOn; localStorage.setItem('mts_snow_v1', snowOn ? '1' : '0'); snowWrap.classList.toggle('off', !snowOn); brandTag.classList.toggle('snow-muted', !snowOn); };
+const officeInput = el('input', 'office-input'); officeInput.placeholder = 'Код точки';
+const btnGoOffice = el('button', 'p-btn', 'ОК');
+const dsTopLabel = el('div', 'mini-stat hidden'); dsTopLabel.style.flex = '1'; dsTopLabel.style.textAlign = 'center'; dsTopLabel.style.color = '#fff';
+const btnDsQuick = el('button', 'p-btn', '👑 ДС');
+const btnLock = el('button', 'p-btn', '🚪');
+pBar.append(brandTag, officeInput, btnGoOffice, dsTopLabel, btnDsQuick, btnLock); hero.appendChild(pBar);
+
+const hTop = el('div', 'header-top');
+const headerTitle = el('h1', 'title', 'Планы');
+const clockHead = el('div', 'mini-stat'); clockHead.style.color = '#fff';
+const hBtns = el('div', 'header-btns');
+const btnCollapseAll = el('button', 'icon-btn', 'Свернуть');
+const btnEditPlans = el('button', 'icon-btn', 'Планы ✏️');
+const btnChangePin = el('button', 'icon-btn hidden', '🔑 Пароль ДС');
+hBtns.append(btnCollapseAll, btnEditPlans, btnChangePin);
+hTop.append(headerTitle, clockHead, hBtns); hero.appendChild(hTop);
+
+const sumBox = el('div', 'summary-box');
+const sumRow = el('div', 'summary-row');
+const avgPctText = el('span', '', 'Выполнение: 0%'); const normPctText = el('span', '', 'Норма дня: 0%');
+sumRow.append(avgPctText, normPctText);
+const heroTrack = el('div', 'hero-track'); const heroFill = el('div', 'hero-fill'); heroTrack.appendChild(heroFill);
+sumBox.append(sumRow, heroTrack); hero.appendChild(sumBox);
+
+const dGrid = el('div', 'days-grid');
+const daysTotalVal = el('div', 'day-val', '31'), daysPassedVal = el('div', 'day-val', '1'), daysLeftVal = el('div', 'day-val', '30');
+[['Дней в мес.', daysTotalVal], ['Прошло дней', daysPassedVal], ['Осталось дней', daysLeftVal]].forEach(([l, v]) => {
+  const b = el('div', 'day-box'); b.append(el('div', 'day-label', l), v); dGrid.appendChild(b);
+});
+hero.appendChild(dGrid); root.appendChild(hero);
+
+const tabsBar = el('div', 'tabs');
+const tabBtns = {};
+[{id:'ALL',lbl:'Все'},{id:'DAY',lbl:'📅 За день'},{id:'LAG',lbl:'Отстающие'}].forEach(t => {
+  const b = el('button', t.id === 'ALL' ? 'tab active' : 'tab', t.lbl);
+  b.onclick = () => { Object.values(tabBtns).forEach(x => x.classList.remove('active')); b.classList.add('active'); currentCat = t.id; render(); };
+  tabBtns[t.id] = b; tabsBar.appendChild(b);
+});
+const dsTabsBar = el('div', 'tabs ds-tabs hidden');
+const dsBtnMonth = el('button', 'tab active', '📊 Месяц');
+const dsBtnDay = el('button', 'tab', '📅 За день');
+const dsBtnManage = el('button', 'tab', '⚙️ Точки');
+function setDsTab(t, btn) { dsTab = t; [dsBtnMonth, dsBtnDay, dsBtnManage].forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+dsBtnMonth.onclick = () => setDsTab('MONTH', dsBtnMonth);
+dsBtnDay.onclick = () => setDsTab('DAY', dsBtnDay);
+dsBtnManage.onclick = () => setDsTab('MANAGE', dsBtnManage);
+dsTabsBar.append(dsBtnMonth, dsBtnDay, dsBtnManage);
+root.append(tabsBar, dsTabsBar);
+
+const kpiList = el('div'); kpiList.style.display = 'flex'; kpiList.style.flexDirection = 'column'; kpiList.style.gap = '6px';
+const btnAddKpi = el('button', 'btn-add-kpi hidden', '+ Добавить новый план');
+const footer = el('div', 'footer-actions');
+const btnCopyReport = el('button', 'btn-primary', '📋 Скопировать отчёт для чата');
+const syncRow = el('div', 'sync-row');
+const btnPushCloud = el('button', 'btn-secondary btn-cloud-up', '☁️ Отправить в таблицу');
+const btnPullCloud = el('button', 'btn-secondary btn-cloud-down', '📥 Загрузить из таблицы');
+const syncStatus = el('div', 'sync-status', '');
+syncRow.append(btnPushCloud, btnPullCloud); footer.append(btnCopyReport, syncRow, syncStatus);
+root.append(kpiList, btnAddKpi, footer);
+async function openDsCabinet() {
+  const ent = prompt('Введите пароль для входа в Кабинет ДС:', '');
+  if (ent === null) return;
+  const ok = await checkServerAuth('DS', '', ent.trim());
+  if (!ok) { alert('Неверный пароль ДС!'); return; }
+  sessionDsPin = ent.trim();
+  dsMode = true; adminMode = false; editPlansMode = false; render();
+  if (getCloudUrl()) syncPull(true);
+}
+async function openOfficeByCode(raw) {
+  const code = String(raw || '').trim().toUpperCase();
+  if (!code) { dsMode = false; adminMode = false; appState.activeId = ''; saveState(true); render(); return; }
+  if (ADMIN_CODES.includes(code)) {
+    const ent = prompt('Введите пароль Админ:', '');
+    if (ent === null) return;
+    const ok = await checkServerAuth('ADMIN', '', ent.trim());
+    if (!ok) { alert('Неверный пароль Админа!'); return; }
+    sessionAdminPin = ent.trim();
+    adminMode = true; dsMode = false; appState.activeId = '';
+    render(); fetchServerPins(); return;
+  }
+  if (code === 'ДС' || code === 'DS') { alert('Используйте кнопку «👑 ДС»!'); return; }
+
+  let found = appState.offices.find(o => o.name === code);
+  if (!found && getCloudUrl()) {
+    try {
+      const res = await (await fetch(getCloudUrl() + '?action=pullOffice&code=' + encodeURIComponent(code), { redirect: 'follow' })).json();
+      if (res && res.ok && res.office) {
+        found = Object.assign(createOfficeData(code), res.office);
+        appState.offices.push(found); saveState(true);
+      }
+    } catch (e) {}
+  }
+  if (!found) { alert('Точка «' + code + '» не найдена! Создайте её в Кабинете ДС.'); return; }
+
+  let authOk = await checkServerAuth('OFFICE', code, '');
+  if (!authOk) {
+    const ent = prompt('Введите пароль точки ' + code + ':', '');
+    if (ent === null) return;
+    authOk = await checkServerAuth('OFFICE', code, ent.trim());
+    if (!authOk) { alert('Неверный пароль точки!'); return; }
+  }
+  dsMode = false; adminMode = false; appState.activeId = found.id; saveState(true); render();
+  if (getCloudUrl()) syncPull(true);
+}
+function calcOfficeStats(off) {
+  const c = getCalendarInfo(); const norm = (c.passed / Math.max(1, c.total)) * 100;
+  const lags = []; let sumPct = 0;
+  (off.items || []).forEach(i => {
+    const pct = i.plan > 0 ? (i.fact / i.plan) * 100 : 0; sumPct += Math.min(100, pct);
+    const sb = (i.plan / c.total) * c.passed; if (i.fact < sb) lags.push({ item: i, pct, lagVal: sb - i.fact });
+  });
+  return { avg: off.items.length ? sumPct / off.items.length : 0, norm, lags };
+}
+function render() {
+  const st = getActiveOffice();
+  if (!dsMode && !adminMode && !st) { lockScreen.classList.remove('hidden'); root.classList.add('hidden'); return; }
+  lockScreen.classList.add('hidden'); root.classList.remove('hidden');
+
+  officeInput.classList.toggle('hidden', dsMode || adminMode);
+  btnGoOffice.classList.toggle('hidden', dsMode || adminMode);
+  dsTopLabel.classList.toggle('hidden', !dsMode);
+  btnLock.classList.toggle('hidden', dsMode);
+  btnDsQuick.classList.toggle('hidden', adminMode);
+  btnDsQuick.textContent = dsMode ? '👑 ДС • Выход' : '👑 ДС';
+  btnEditPlans.classList.toggle('hidden', dsMode || adminMode);
+  btnCollapseAll.classList.toggle('hidden', dsMode || adminMode);
+  btnChangePin.classList.toggle('hidden', !dsMode);
+  dGrid.classList.toggle('hidden', dsMode || adminMode);
+  tabsBar.classList.toggle('hidden', dsMode || adminMode);
+  dsTabsBar.classList.toggle('hidden', !dsMode);
+  sumBox.classList.toggle('hidden', adminMode);
+  footer.classList.toggle('hidden', adminMode);
+  btnAddKpi.classList.toggle('hidden', adminMode || dsMode || !editPlansMode);
+
+  if (adminMode) {
+    headerTitle.textContent = 'Админ-панель'; kpiList.textContent = '';
+    const admCard = el('div', 'kpi-card'); admCard.style.borderLeftColor = '#38bdf8';
+    const url = getCloudUrl();
+    const btnUrl = el('button', 'btn-primary', url ? '☁️ Изменить URL таблицы' : '☁️ Указать URL таблицы');
+    btnUrl.onclick = () => { const u = prompt('URL Google Apps Script:', url); if (u !== null) { localStorage.setItem(CLOUD_URL_KEY, u.trim()); render(); fetchServerPins(); } };
+    const btnAdmPin = el('button', 'btn-secondary', '🔑 Сменить пароль Админа');
+    btnAdmPin.onclick = async () => { const np = prompt('Новый пароль Админа:', ''); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'ADMIN_PIN', np.trim())) { sessionAdminPin = np.trim(); alert('Пароль Админа обновлён в таблице!'); } };
+    const btnDefPin = el('button', 'btn-secondary', `🔐 Общий пароль точек (сейчас: ${serverDefaultPin})`);
+    btnDefPin.onclick = async () => { const np = prompt('Новый общий пароль (или __NO_PASS__ для входа без пароля):', serverDefaultPin); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'DEFAULT_OFFICE_PIN', np.trim())) fetchServerPins(); };
+    admCard.append(el('div', 'mini-stat', url ? '✅ Таблица подключена' : '⚠️ URL не задан'), btnUrl, btnAdmPin, btnDefPin);
+    kpiList.appendChild(admCard);
+
+    const pBox = el('div', 'kpi-card'); pBox.style.borderLeftColor = '#fde047';
+    pBox.appendChild(el('div', 'ds-sec-title', '🔐 Индивидуальные пароли точек (в таблице)'));
+    const codes = getSectorCodes();
+    if (!codes.length) pBox.appendChild(el('div', 'mini-stat', 'Точки ещё не созданы в Кабинете ДС'));
+    codes.forEach(tt => {
+      const curPin = serverPinsCache[tt];
+      const lblPin = curPin === NO_PASS ? 'Без пароля' : curPin ? 'Пароль: ' + curPin : 'Общий (' + serverDefaultPin + ')';
+      const row = el('div', 'day-row');
+      row.append(el('span', 'cat-dot cat-bank', tt), el('span', 'mini-stat', lblPin));
+      const bEd = el('button', 'btn btn-day', '✏️');
+      bEd.onclick = async () => { const np = prompt('Новый пароль для ' + tt + ':', ''); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'PIN_' + tt, np.trim())) fetchServerPins(); };
+      const bDl = el('button', 'btn btn-minus', '🗑️');
+      bDl.onclick = async () => { if (confirm('Разрешить вход без пароля для ' + tt + '?') && await updateServerPin(sessionAdminPin, 'PIN_' + tt, NO_PASS)) fetchServerPins(); };
+      const grp = el('div', 'btn-group'); grp.append(bEd, bDl); row.appendChild(grp); pBox.appendChild(row);
+    });
+    kpiList.appendChild(pBox); return;
+  }
+  if (dsMode) {
+    headerTitle.textContent = 'Кабинет ДС'; kpiList.textContent = '';
+    const offices = appState.offices.filter(o => !ADMIN_CODES.includes(o.name));
+    dsTopLabel.textContent = 'ТОЧЕК В СЕКТОРЕ: ' + offices.length;
+    btnPushCloud.textContent = '☁️ Выгрузить все ТТ (' + offices.length + ')';
+    btnPullCloud.textContent = '📥 Загрузить все ТТ';
+
+    if (dsTab === 'MANAGE') {
+      avgPctText.textContent = 'Управление сектором'; normPctText.textContent = 'Точек: ' + offices.length;
+      heroFill.style.width = '100%'; heroFill.style.background = '#38bdf8';
+      kpiList.appendChild(el('div', 'ds-sec-title', '➕ Добавление новой точки'));
+      const addBox = el('div', 'kpi-card'); addBox.style.borderLeftColor = '#38bdf8';
+      const addBtn = el('button', 'btn-primary', '➕ Создать новую точку (ТТ)');
+      addBtn.onclick = () => {
+        const raw = prompt('Введите код новой торговой точки (например, A111):', '');
+        if (!raw || !raw.trim()) return;
+        const code = raw.trim().toUpperCase();
+        if (ADMIN_CODES.includes(code) || code === 'ДС' || code === 'DS') { alert('Недопустимый код!'); return; }
+        if (appState.offices.some(o => o.name === code)) { alert('Точка ' + code + ' уже существует!'); return; }
+        appState.offices.push(createOfficeData(code)); saveState(); render();
+      };
+      const impBtn = el('button', 'btn-secondary btn-cloud-down', '📥 Импортировать точки из таблицы');
+      impBtn.onclick = importFromCloud;
+      addBox.append(addBtn, impBtn); kpiList.appendChild(addBox);
+
+      if (!offices.length) {
+        kpiList.appendChild(el('div', 'mini-stat', 'Список точек пуст. Создайте первую точку выше.'));
+      } else {
+        kpiList.appendChild(el('div', 'ds-sec-title', '⚙️ Удаление точек'));
+        offices.forEach(o => {
+          const r = el('div', 'day-row'); r.append(el('span', 'kpi-name', '🏪 ' + o.name));
+          const del = el('button', 'btn btn-minus', '🗑️ Удалить'); del.style.color = '#ff5c67';
+          del.onclick = () => { const chk = prompt('Для удаления точки ' + o.name + ' введите её код:', ''); if (chk && chk.trim().toUpperCase() === o.name) { appState.offices = appState.offices.filter(x => x.id !== o.id); saveState(); render(); } };
+          r.appendChild(del); kpiList.appendChild(r);
+        });
+        kpiList.appendChild(el('div', 'ds-sec-title', '📅 Закрытие периода'));
+        const nmCard = el('div', 'kpi-card'); nmCard.style.borderLeftColor = '#f59e0b';
+        const nmBtn = el('button', 'btn-secondary', '🔄 Новый месяц (обнулить факт, оставить планы)');
+        nmBtn.onclick = () => {
+          const chk = prompt('Все факты за месяц и день по сектору обнулятся, а планы останутся.\nВведите слово СБРОС для подтверждения:', '');
+          if (chk && chk.trim().toUpperCase() === 'СБРОС') { offices.forEach(o => (o.items || []).forEach(i => { i.fact = 0; i.dayFact = 0; })); saveState(); render(); alert('Факты обнулены! С началом нового месяца!'); }
+        };
+        nmCard.appendChild(nmBtn); kpiList.appendChild(nmCard);
+      }
+      return;
+    }
+
+    if (!offices.length) { avgPctText.textContent = 'По сектору: 0%'; normPctText.textContent = 'Нет точек'; kpiList.appendChild(el('div', 'mini-stat', 'Нет созданных точек. Перейдите во вкладку «⚙️ Точки» для добавления.')); return; }
+
+    let allAvg = 0, totalLags = 0;
+    const statsList = offices.map(o => { const s = calcOfficeStats(o); allAvg += s.avg; totalLags += s.lags.length; return { o, s }; });
+    const tAvg = allAvg / offices.length;
+    avgPctText.textContent = 'По сектору: ' + tAvg.toFixed(1) + '%'; normPctText.textContent = 'Отстающих: ' + totalLags;
+    heroFill.style.width = Math.min(100, tAvg) + '%'; heroFill.style.background = '#4ade80';
+
+    if (dsTab === 'DAY') {
+      kpiList.appendChild(el('div', 'ds-sec-title', '🏪 Продажи за день по точкам'));
+      statsList.forEach(({ o }) => {
+        const dayItems = (o.items || []).filter(i => i.dayFact > 0);
+        const grp = el('div', 'ds-grp');
+        grp.appendChild(el('div', 'ds-grp-head', '🏪 ' + o.name + ' • ' + (dayItems.length ? dayItems.length + ' поз.' : '0 продаж')));
+        dayItems.forEach(it => { const r = el('div', 'ds-grp-item'); r.append(el('span', '', it.name), el('strong', '', '+' + fmt(it.dayFact))); grp.appendChild(r); });
+        kpiList.appendChild(grp);
+      });
+      return;
+    }
+
+    const secRow = el('div', 'ds-sec-row');
+    secRow.appendChild(el('div', 'ds-sec-title', 'Точки сектора (' + offices.length + ')'));
+    const fChip = el('button', 'ds-filter-chip' + (hideZeroOffices ? ' active' : ''), hideZeroOffices ? '👁 Все' : '⚡ Скрыть 0%');
+    fChip.onclick = () => { hideZeroOffices = !hideZeroOffices; render(); };
+    secRow.appendChild(fChip); kpiList.appendChild(secRow);
+
+    const grid = el('div', 'ds-grid');
+    statsList.sort((a, b) => a.s.avg - b.s.avg).forEach(({ o, s }) => {
+      if (hideZeroOffices && s.avg <= 0) return;
+      const tile = el('div', 'ds-tile ' + (s.avg >= s.norm ? 'ok' : s.avg >= s.norm * 0.7 ? 'warn' : ''));
+      tile.onclick = () => { dsMode = false; appState.activeId = o.id; saveState(true); render(); };
+      const top = el('div', 'ds-tile-top');
+      top.append(el('span', 'ds-tile-code', o.name), el('span', 'ds-tile-lag' + (s.lags.length ? '' : ' ok'), s.lags.length ? '-' + s.lags.length : '✓'));
+      tile.append(top, el('div', 'ds-tile-pct', s.avg.toFixed(0) + '%'));
+      grid.appendChild(tile);
+    });
+    kpiList.appendChild(grid); return;
+  }
+  officeInput.value = st.name; headerTitle.textContent = 'Планы ' + st.name;
+  btnPushCloud.textContent = '☁️ Отправить точку в таблицу'; btnPullCloud.textContent = '📥 Загрузить точку из таблицы';
+  const c = getCalendarInfo();
+  daysTotalVal.textContent = c.total; daysPassedVal.textContent = c.passed; daysLeftVal.textContent = Math.max(0, c.total - c.passed);
+  const normPct = (c.passed / c.total) * 100;
+  const lagCount = st.items.filter(i => i.fact < (i.plan / c.total) * c.passed).length;
+  tabBtns['ALL'].textContent = 'Все (' + st.items.length + ')'; tabBtns['LAG'].textContent = 'Отстающие (' + lagCount + ')';
+  btnEditPlans.textContent = editPlansMode ? 'Готово ✓' : 'Планы ✏️'; btnEditPlans.classList.toggle('active', editPlansMode);
+
+  const avgPct = st.items.length ? st.items.reduce((a, i) => a + (i.plan > 0 ? Math.min(100, (i.fact / i.plan) * 100) : 0), 0) / st.items.length : 0;
+  avgPctText.textContent = 'Выполнение: ' + avgPct.toFixed(1) + '%'; normPctText.textContent = 'Норма дня: ' + normPct.toFixed(1) + '%';
+  heroFill.style.width = Math.min(100, avgPct) + '%'; heroFill.style.background = avgPct >= normPct ? '#4ade80' : '#fde047';
+
+  kpiList.textContent = '';
+  const leftDays = Math.max(1, c.total - c.passed);
+  const list = st.items.filter(i => (currentCat === 'ALL' || currentCat === 'DAY') ? true : i.fact < (i.plan / c.total) * c.passed);
+
+  list.forEach(item => {
+    const catCls = item.cat === 'МТС' ? 'cat-mts' : item.cat === 'МП' ? 'cat-mp' : 'cat-bank';
+    const stepLbl = item.step >= 1000 ? (item.step / 1000) + 'к' : String(item.step);
+    if (currentCat === 'DAY') {
+      const df = Number(item.dayFact) || 0;
+      const remBefore = Math.max(0, item.plan - Math.max(0, item.fact - df));
+      const dNorm = Math.max(item.plan > 0 ? 1 : 0, Math.ceil(remBefore / leftDays));
+      const card = el('div', 'day-card ' + (df >= dNorm && df > 0 ? 'card-ok' : df > 0 ? 'card-warn' : 'card-bad'));
+      const hd = el('div', 'kpi-head');
+      hd.append(el('span', 'kpi-name', item.name), el('span', 'pct-pill ' + (df >= dNorm && df > 0 ? 'status-ok' : 'status-bad'), fmt(df) + '/' + fmt(dNorm)));
+      const cr = el('div', 'controls-row');
+      const fb = el('div', 'fact-box'); fb.appendChild(el('span', '', 'За день:'));
+      const inp = el('input', 'fact-input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.value = df;
+      inp.oninput = e => { const nv = Math.max(0, Math.floor(Number(e.target.value) || 0)); item.fact = Math.max(0, item.fact + (nv - (Number(item.dayFact) || 0))); item.dayFact = nv; saveState(); };
+      inp.onchange = () => render();
+      fb.appendChild(inp);
+      const bMin = el('button', 'btn btn-minus', '-' + stepLbl); bMin.onclick = () => { const cur = Number(item.dayFact) || 0; const d = Math.min(cur, item.step); item.dayFact = cur - d; item.fact = Math.max(0, item.fact - d); saveState(); render(); };
+      const bPls = el('button', 'btn btn-plus', '+' + stepLbl); bPls.onclick = () => { const cur = Number(item.dayFact) || 0; item.dayFact = cur + item.step; item.fact += item.step; saveState(); render(); };
+      const bg = el('div', 'btn-group'); bg.append(bMin, bPls); cr.append(fb, bg); card.append(hd, cr); kpiList.appendChild(card); return;
+    }
+    const pct = item.plan > 0 ? (item.fact / item.plan) * 100 : 0;
+    const sb = Math.round((item.plan / c.total) * c.passed);
+    const diff = Math.round(item.fact - sb);
+    const daily = Math.ceil(Math.max(0, item.plan - item.fact) / leftDays);
+    const isCol = !editPlansMode && collapsedIds.includes(item.id);
+    const card = el('div', 'kpi-card ' + (pct >= normPct || pct >= 100 ? 'card-ok' : pct >= normPct * 0.7 ? 'card-warn' : 'card-bad') + (isCol ? ' collapsed' : ''));
+    const hd = el('div', 'kpi-head');
+    hd.onclick = e => { if (editPlansMode || e.target.closest('button')) return; collapsedIds = isCol ? collapsedIds.filter(x => x !== item.id) : collapsedIds.concat(item.id); localStorage.setItem('mts_collapsed_v1', JSON.stringify(collapsedIds)); render(); };
+    const nw = el('div', 'kpi-name-wrap'); nw.append(el('span', 'cat-dot ' + catCls, item.cat), el('span', 'kpi-name', item.name));
+    const hr = el('div', 'head-right'); hr.append(el('span', 'mini-stat', fmt(daily) + '/дн • ' + fmt(item.fact) + '/' + fmt(item.plan)), el('span', 'pct-pill ' + (pct >= normPct ? 'status-ok' : 'status-bad'), pct.toFixed(0) + '%'));
+    if (editPlansMode) {
+      const db = el('button', 'btn btn-minus', '🗑️');
+      db.onclick = () => { if (confirm('Удалить «' + item.name + '»?')) { st.items = st.items.filter(x => x.id !== item.id); saveState(); render(); } };
+      hr.appendChild(db);
+    }
+    hd.append(nw, hr); card.appendChild(hd);
+    const mr = el('div', 'metrics-row');
+    if (editPlansMode) {
+      const pc = el('div'); pc.appendChild(el('div', 'm-label', 'План'));
+      const pi = el('input', 'plan-edit-input'); pi.type = 'number'; pi.inputMode = 'numeric'; pi.value = item.plan;
+      pi.oninput = e => { item.plan = Math.max(0, Math.floor(Number(e.target.value) || 0)); saveState(); };
+      pi.onchange = () => render();
+      pc.appendChild(pi); mr.appendChild(pc);
+    } else mr.appendChild(cell('План', fmt(item.plan)));
+    mr.append(cell('Факт', fmt(item.fact)), cell('Норма', fmt(sb)), cell('Откл.', (diff > 0 ? '+' : '') + fmt(diff), diff < 0 ? '#ff4d5a' : '#4ade80'));
+    card.appendChild(mr);
+
+    const cr = el('div', 'controls-row');
+    const fb = el('div', 'fact-box'); fb.appendChild(el('span', '', 'Факт:'));
+    const inp = el('input', 'fact-input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.value = item.fact;
+    inp.oninput = e => { item.fact = Math.max(0, Math.floor(Number(e.target.value) || 0)); saveState(); };
+    inp.onchange = () => render();
+    fb.appendChild(inp);
+    const bMin = el('button', 'btn btn-minus', '-' + stepLbl); bMin.onclick = () => { item.fact = Math.max(0, item.fact - item.step); saveState(); render(); };
+    const bPls = el('button', 'btn btn-plus', '+' + stepLbl); bPls.onclick = () => { item.fact += item.step; saveState(); render(); };
+    const bg = el('div', 'btn-group'); bg.append(bMin, bPls); cr.append(fb, bg); card.appendChild(cr); kpiList.appendChild(card);
+  });
+
+  if (currentCat === 'DAY') {
+    const rst = el('button', 'btn-secondary', '🔄 Сбросить смену');
+    rst.onclick = () => { if (confirm('Обнулить продажи за день?')) { st.items.forEach(x => x.dayFact = 0); saveState(); render(); } };
+    kpiList.appendChild(rst);
+  }
+}
+
+const undoBtn = el('button', 'undo-btn', '↩️ Отменить'); document.body.appendChild(undoBtn);
+undoBtn.onclick = () => { if (lastSnapshot) { appState = JSON.parse(lastSnapshot); lastSnapshot = null; undoBtn.classList.remove('show'); saveState(true); render(); } };
+const topBtn = el('button', 'top-btn', '↑'); document.body.appendChild(topBtn);
+topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+window.addEventListener('scroll', () => topBtn.classList.toggle('show', window.scrollY > 180), { passive: true });
+
+btnGoOffice.onclick = () => openOfficeByCode(officeInput.value);
+officeInput.onkeydown = e => { if (e.key === 'Enter') openOfficeByCode(officeInput.value); };
+lockBtnEnter.onclick = () => { openOfficeByCode(lockInp.value); lockInp.value = ''; };
+lockInp.onkeydown = e => { if (e.key === 'Enter') lockBtnEnter.click(); };
+lockBtnDs.onclick = openDsCabinet;
+btnDsQuick.onclick = () => { if (dsMode) { dsMode = false; render(); } else openDsCabinet(); };
+btnLock.onclick = () => { dsMode = false; adminMode = false; sessionAdminPin = ''; sessionDsPin = ''; appState.activeId = ''; saveState(true); render(); };
+btnEditPlans.onclick = () => { editPlansMode = !editPlansMode; render(); };
+btnCollapseAll.onclick = () => { const st = getActiveOffice(); collapsedIds = st.items.some(i => !collapsedIds.includes(i.id)) ? st.items.map(i => i.id) : []; localStorage.setItem('mts_collapsed_v1', JSON.stringify(collapsedIds)); render(); };
+btnChangePin.onclick = async () => { const np = prompt('Новый пароль ДС:', ''); if (np && np.trim() && await updateServerPin(sessionDsPin, 'DS_PIN', np.trim())) { sessionDsPin = np.trim(); alert('Пароль ДС обновлён в таблице!'); } };
+btnAddKpi.onclick = () => {
+  const n = prompt('Название нового плана:', ''); if (!n || !n.trim()) return;
+  const c = prompt('Категория (МТС, МП, Банк):', 'МТС');
+  const p = Math.max(1, Number(prompt('План на месяц:', '10')) || 10);
+  getActiveOffice().items.push({ id: Date.now(), cat: /^мп$/i.test(c) ? 'МП' : /^банк$/i.test(c) ? 'Банк' : 'МТС', name: n.trim(), plan: p, fact: 0, dayFact: 0, step: p >= 1000 ? 500 : 1 });
+  saveState(); render();
+};
+btnPushCloud.onclick = () => syncPush(false);
+btnPullCloud.onclick = () => syncPull(false);
+btnCopyReport.onclick = () => {
+  const st = getActiveOffice(); const c = getCalendarInfo();
+  const lines = [currentCat === 'DAY' ? '⚡ Смена ' + st.name : '📊 Планы ТТ ' + st.name + ' (' + c.passed + '/' + c.total + ')'];
+  st.items.forEach(i => lines.push('• ' + i.name + ': ' + fmt(currentCat === 'DAY' ? i.dayFact : i.fact) + '/' + fmt(i.plan)));
+  navigator.clipboard?.writeText(lines.join('\n'));
+  btnCopyReport.classList.add('copied-ok'); btnCopyReport.textContent = '✓ Скопировано!';
+  setTimeout(() => { btnCopyReport.classList.remove('copied-ok'); btnCopyReport.textContent = '📋 Скопировать отчёт для чата'; }, 1600);
+};
+setInterval(() => { const d = new Date(), t = d.toTimeString().slice(0, 8); clockHead.textContent = '🕒 ' + t; clockLock.textContent = '🕒 ' + t; }, 1000);
+render();
+
+(function(){
+  const preset = ["F005","F041","F137","G869","I633","I782","U122","U128","U131","U142","U396","U426","U430"];
+  let added = false;
+  preset.forEach(c => {
+    if (!appState.offices.some(o => o.name === c)) {
+      appState.offices.push(createOfficeData(c));
+      added = true;
+    }
+  });
+  if (added) { saveState(true); render(); }
+})();
+</script>
+</body>
+</html>

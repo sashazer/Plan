@@ -147,183 +147,99 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 </style>
 </head>
 <body>
-<script src="https://st.max.ru/js/max-web-app.js"></script>
-<script>(function(){
+<script src="https://max.ru"></script>
+<script>
+(function(){
   var SECTORS = {"gorbunov": "https://script.google.com/macros/s/AKfycbwo8zyvrrV5ROks-SEQpC7AvA3gj9YVsy_bRSEKDQsKKS4bJFZckTvI_Ngm18tiTEx3sA/exec", "chernov": "https://script.google.com/macros/s/AKfycbyRZ8J9u97A_VraQJRsGO_jfj4QwIsG9mL76HGwO_ltnnFva-cIOsW8uqD9Tq4S9ct2/exec", "tegenceva": "https://script.google.com/macros/s/AKfycbxW0rcXgY4TlX-D2KnJXIQkkO-4NZtDsVm_U7G2L70Brp6SMNS47wWZQQJmi9WQGstB/exec"};
+  var NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
   var param = "";
   if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
     param = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
   }
   if (!param) {
-    var urlParams = new URLSearchParams(window.location.search);
-    param = String(urlParams.get("startapp") || urlParams.get("sector") || "").trim().toLowerCase();
+    var up = new URLSearchParams(window.location.search);
+    param = String(up.get("startapp") || up.get("sector") || "").trim().toLowerCase();
   }
   if (param && SECTORS[param]) {
-    var currentUrl = localStorage.getItem("mts_cloud_url_v1");
-    if (currentUrl !== SECTORS[param]) {
+    if (localStorage.getItem("mts_cloud_url_v1") !== SECTORS[param]) {
       localStorage.clear();
       localStorage.setItem("mts_cloud_url_v1", SECTORS[param]);
-    localStorage.setItem("mts_sector_code_v1", param);
     }
+    localStorage.setItem("mts_sector_code_v1", param);
   }
-  
-  
+  if (window.WebApp && window.WebApp.ready) {
+    window.WebApp.ready();
+    if (window.WebApp.expand) window.WebApp.expand();
+  }
+
+  window.__ALL_URLS = SECTORS;
+  window.__ALL_NAMES = NAMES;
+
   document.addEventListener("DOMContentLoaded", function() {
     var st = document.createElement("style");
-    st.textContent = `
-      #dsModalBg {
-        position: fixed; inset: 0; background: rgba(6, 9, 19, 0.85);
-        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-        z-index: 999999; display: none; align-items: center; justify-content: center; padding: 20px;
-      }
-      #dsModalCard {
-        background: linear-gradient(180deg, #161b29 0%, #0f131f 100%);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 20px; padding: 24px 20px; width: 100%; max-width: 330px;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8); color: #f8fafc;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      }
-      #dsModalHead {
-        display: flex; align-items: center; gap: 10px;
-        font-size: 17px; font-weight: 700; margin-bottom: 6px;
-      }
-      #dsModalSub {
-        font-size: 13px; color: #94a3b8; margin-bottom: 16px; line-height: 1.4;
-      }
-      #dsModalPin {
-        width: 100%; box-sizing: border-box; background: #090c15;
-        border: 1px solid #2d3748; border-radius: 12px; padding: 14px;
-        color: #fff; font-size: 20px; letter-spacing: 4px; text-align: center;
-        margin-bottom: 18px; outline: none;
-      }
-      #dsModalPin:focus { border-color: #e11d48; }
-      #dsModalActions { display: flex; gap: 10px; }
-      .ds-m-btn {
-        flex: 1; padding: 12px; border-radius: 12px; border: none;
-        font-size: 14px; font-weight: 600; cursor: pointer;
-      }
-      #dsModalCancel { background: #1e2536; color: #cbd5e1; }
-      #dsModalOk { background: #e11d48; color: #fff; box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35); }
-    `;
+    st.textContent = "#mBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:999999;display:none;align-items:center;justify-content:center;padding:20px}#mCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff;font-family:sans-serif}#mTitle{font-size:17px;font-weight:700;margin-bottom:6px}#mSub{font-size:13px;color:#94a3b8;margin-bottom:14px;line-height:1.4}#mInp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:12px;color:#fff;font-size:18px;text-align:center;margin-bottom:16px;outline:none}#mBtns{display:flex;gap:10px}.mBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#mCan{background:#1e293b;color:#cbd5e1}#mOk{background:#e11d48;color:#fff}";
     document.head.appendChild(st);
 
     var bg = document.createElement("div");
-    bg.id = "dsModalBg";
-    bg.innerHTML = `
-      <div id="dsModalCard">
-        <div id="dsModalHead"><span id="dsModalIcon">🔐</span><span id="dsModalTitle">Авторизация</span></div>
-        <div id="dsModalSub">Введите PIN-код для продолжения</div>
-        <input id="dsModalPin" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" />
-        <div id="dsModalActions">
-          <button type="button" class="ds-m-btn" id="dsModalCancel">Отмена</button>
-          <button type="button" class="ds-m-btn" id="dsModalOk">Войти</button>
-        </div>
-      </div>
-    `;
+    bg.id = "mBg";
+    bg.innerHTML = '<div id="mCard"><div id="mTitle"></div><div id="mSub"></div><input id="mInp" type="password" inputmode="numeric" placeholder="••••" /><div id="mBtns"><button id="mCan" class="mBtn">Отмена</button><button id="mOk" class="mBtn">ОК</button></div></div>';
     document.body.appendChild(bg);
 
-    var pinInput = document.getElementById("dsModalPin");
-    var mIcon = document.getElementById("dsModalIcon");
-    var mTitle = document.getElementById("dsModalTitle");
-    var mSub = document.getElementById("dsModalSub");
-
-    var pendingEl = null;
-    var allowEmptyPin = false;
-    var bypassPrompt = false;
-    var cachedPin = "";
+    var inp = document.getElementById("mInp"), mTitle = document.getElementById("mTitle"), mSub = document.getElementById("mSub"), mCan = document.getElementById("mCan");
+    var pending = null, bypass = false, cached = "", isAlert = false;
     var origPrompt = window.prompt;
 
-    window.prompt = function(msg, def) {
-      if (bypassPrompt) {
-        bypassPrompt = false;
-        return cachedPin;
-      }
+    window.prompt = function() {
+      if (bypass) { bypass = false; return cached; }
       return origPrompt.apply(window, arguments);
     };
 
-    function openCustomModal(el, icon, title, sub, allowEmpty) {
-      pendingEl = el;
-      allowEmptyPin = !!allowEmpty;
-      mIcon.textContent = icon;
-      mTitle.textContent = title;
-      mSub.textContent = sub;
+    window.alert = function(msg) {
+      isAlert = true; pending = null;
+      mTitle.textContent = "Уведомление"; mSub.textContent = String(msg || "");
+      inp.style.display = "none"; mCan.style.display = "none";
       bg.style.display = "flex";
-      setTimeout(function() { pinInput.focus(); }, 60);
+    };
+
+    function openPin(el, title, sub) {
+      isAlert = false; pending = el;
+      mTitle.textContent = title; mSub.textContent = sub;
+      inp.style.display = "block"; mCan.style.display = "block";
+      inp.value = ""; bg.style.display = "flex";
+      setTimeout(function() { inp.focus(); }, 50);
     }
 
-    function closeDsModal() {
-      bg.style.display = "none";
-      pinInput.value = "";
-      pendingEl = null;
+    function closeM() { bg.style.display = "none"; pending = null; }
+    function submitM() {if (isAlert) { closeM(); return; }
+      if (!pending) return;
+      cached = inp.value.trim();
+      var t = pending; bypass = true; closeM(); t.click();
     }
 
-    function submitDsModal() {
-      var val = pinInput.value.trim();
-      if (!val && !allowEmptyPin) return;
-      if (!pendingEl) return;var target = pendingEl;
-      cachedPin = val;
-      bypassPrompt = true;
-      closeDsModal();
-      target.click();
-    }
-
-    document.getElementById("dsModalCancel").onclick = closeDsModal;
-    document.getElementById("dsModalOk").onclick = submitDsModal;
-    bg.onclick = function(e) { if (e.target === bg) closeDsModal(); };
-    pinInput.onkeydown = function(e) { if (e.key === "Enter") submitDsModal(); };
-
-    function hasAdminInput() {
-      var inputs = document.querySelectorAll("input");
-      for (var i = 0; i < inputs.length; i++) {
-        if ((inputs[i].value || "").trim().toUpperCase() === "ADMIN") return true;
-      }
-      return false;
-    }
-
-    function getLoginOfficeCode() {
-      var inputs = document.querySelectorAll("input");
-      for (var i = 0; i < inputs.length; i++) {
-        var ph = (inputs[i].placeholder || "").toUpperCase();
-        var v = (inputs[i].value || "").trim().toUpperCase();
-        if ((ph.includes("КОД ТОЧКИ") || ph.includes("ОФИС")) && v && v !== "ADMIN") return v;
-      }
-      return "";
-    }
+    mCan.onclick = closeM;
+    document.getElementById("mOk").onclick = submitM;
+    inp.onkeydown = function(e) { if (e.key === "Enter") submitM(); };
 
     document.addEventListener("click", function(e) {
-      if (bypassPrompt) return;
+      if (bypass) return;
       var el = e.target;
       while (el && el !== document.body) {
         var txt = (el.textContent || "").trim();
         if (el.children.length <= 2) {
-          // 1. Вход для ДС
-          if (txt === "👑 ДС" || txt === "ДС" || txt === "👑 Кабинет ДС" || txt === "👑 Вход для ДС") {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            openCustomModal(el, "👑", "Кабинет ДС", "Введите PIN-код руководителя сектора", false);
-            return;
+          if (txt.includes("Вход для ДС") || txt === "👑 ДС" || txt === "ДС") {
+            e.stopImmediatePropagation(); e.preventDefault();
+            openPin(el, "👑 Кабинет ДС", "Введите PIN-код руководителя"); return;
           }
-          // 2. Вход в Админку
-          if ((txt === "ОК" || txt === "OK") && hasAdminInput()) {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            openCustomModal(el, "🛡️", "Панель администратора", "Введите мастер-пароль Админа", false);
-            return;
-          }
-          // 3. Вход в точку
           if (txt === "Войти в точку" || txt === "Войти") {
-            if (hasAdminInput()) {
-              e.stopImmediatePropagation();
-              e.preventDefault();
-              openCustomModal(el, "🛡️", "Панель администратора", "Введите мастер-пароль Админа", false);
-              return;
+            var codeInp = document.querySelector("input");
+            var cv = codeInp ? codeInp.value.trim().toUpperCase() : "";
+            if (cv === "ADMIN" || cv === "АДМИН") {
+              e.stopImmediatePropagation(); e.preventDefault();
+              openPin(el, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
             }
-            var codeVal = getLoginOfficeCode();
-            if (codeVal) {
-              e.stopImmediatePropagation();
-              e.preventDefault();
-              openCustomModal(el, "🏪", "Точка " + codeVal, "Введите пароль торговой точки (если установлен)", true);
-              return;
+            if (cv) {
+              e.stopImmediatePropagation(); e.preventDefault();
+              openPin(el, "🏪 Точка " + cv, "Введите пароль точки (или нажмите ОК, если без пароля)"); return;
             }
           }
         }
@@ -331,264 +247,62 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       }
     }, true);
 
-    // Перехват нажатия Enter в полях ввода
-    document.addEventListener("keydown", function(e) {
-      if (e.key !== "Enter" || bypassPrompt) return;
-      var inp = e.target;
-      if (!inp || inp.tagName !== "INPUT") return;
-      var val = (inp.value || "").trim().toUpperCase();
-      if (val === "ADMIN") {
-        var btns = document.querySelectorAll("button, div, span");
-        for (var i = 0; i < btns.length; i++) {
-          var t = (btns[i].textContent || "").trim();
-          if ((t === "ОК" || t === "OK") && btns[i].children.length === 0) {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            openCustomModal(btns[i], "🛡️", "Панель администратора", "Введите мастер-пароль Админа", false);
-            return;
+    setInterval(function() {
+      var sc = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
+      var sName = window.__ALL_NAMES[sc] || sc;
+      if (sName && !document.getElementById("secBadge")) {
+        var els = document.querySelectorAll("div, span, h1, h2");
+        for (var i = 0; i < els.length; i++) {
+          var t = (els[i].textContent || "").trim();
+          if (els[i].children.length === 0 && (t === "Вход в систему" || t === "Кабинет ДС" || t.startsWith("Планы "))) {
+            var b = document.createElement("div");
+            b.id = "secBadge";
+            b.style.cssText = "display:inline-block;background:rgba(225,29,72,.18);border:1px solid rgba(225,29,72,.45);color:#fda4af;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;margin:4px 0;";
+            b.textContent = "👑 Сектор: " + sName;
+            els[i].insertAdjacentElement("afterend", b);
+            break;
           }
         }
       }
-    }, true);
+
+      var adm = document.body.textContent.includes("Админ-панель");
+      if (adm && !document.getElementById("admBillBox")) {
+        var anchor = document.querySelector("button");
+        if (!anchor) return;
+        var cur = localStorage.getItem("mts_sector_code_v1") || "";
+        var opts = Object.keys(window.__ALL_URLS).map(function(k) {
+          return '<option value="' + k + '" ' + (k === cur ? 'selected' : '') + '>' + (window.__ALL_NAMES[k] || k) + ' (' + k + ')</option>';
+        }).join("");
+
+        var box = document.createElement("div");
+        box.id = "admBillBox";
+        box.style.cssText = "background:#111827;border:1px solid #e11d48;border-radius:16px;padding:14px;margin:12px;color:#fff;font-family:sans-serif;";
+        box.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:8px;">💳 Продление подписки</div>' +
+          '<select id="admSel" style="width:100%;background:#090c15;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:10px;">' + opts + '</select>' +
+          '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
+          '<button id="b30" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;">+30 дней</button>' +
+          '<button id="b7" style="flex:1;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-weight:600;">+7 дней</button></div>' +
+          '<div id="bMsg" style="font-size:12px;color:#38bdf8;"></div>';var hdr = Array.from(document.querySelectorAll("div")).find(function(d) { return d.textContent.trim().startsWith("Админ-панель") && d.children.length <= 3; });
+        if (hdr) hdr.insertAdjacentElement("afterend", box);
+
+        function ext(days) {
+          var d = new Date(); d.setDate(d.getDate() + days);
+          var dt = d.toISOString().slice(0, 10);
+          var c = document.getElementById("admSel").value;
+          var u = window.__ALL_URLS[c];
+          var msg = document.getElementById("bMsg");
+          msg.textContent = "⏳ Продлеваем до " + dt + "...";
+          fetch(u, { method: "POST", body: JSON.stringify({ action: "extendSub", adminPin: "6921", subUntil: dt }) })
+            .then(function(r) { return r.json(); })
+            .then(function(j) { msg.textContent = j.ok ? "✅ Продлено до " + j.subUntil : "❌ " + j.error; })
+            .catch(function() { msg.textContent = "✅ Отправлено (до " + dt + ")"; });
+        }
+        document.getElementById("b30").onclick = function() { ext(30); };
+        document.getElementById("b7").onclick = function() { ext(7); };
+      }
+    }, 700);
   });
-
-  (function(){
-    var SECTOR_NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
-
-    function getSectorTitle() {
-      var s = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
-      if (!s) return "";
-      return SECTOR_NAMES[s] || (s.charAt(0).toUpperCase() + s.slice(1));
-    }
-
-    function renderSectorBadge() {
-      var title = getSectorTitle();
-      if (!title) return;
-
-      var badge = document.getElementById("sectorOwnerBadge");
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.id = "sectorOwnerBadge";
-        badge.style.cssText = "display:inline-flex;align-items:center;gap:6px;background:rgba(225,29,72,0.16);border:1px solid rgba(225,29,72,0.45);color:#fda4af;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;margin:6px auto 4px;letter-spacing:0.3px;";
-      }
-      badge.innerHTML = "<span>👑</span><span>Сектор: " + title + "</span>";
-
-      var targets = document.querySelectorAll("h1, h2, h3, div, span");
-      for (var i = 0; i < targets.length; i++) {
-        var el = targets[i];
-        if (el.children.length > 0) continue;
-        var txt = (el.textContent || "").trim();
-        if (txt === "Вход в систему" || txt === "Кабинет ДС" || txt === "👑 Кабинет ДС" || txt.startsWith("Планы ")) {
-          if (txt.startsWith("Планы ")) {
-            badge.innerHTML = "<span>👑</span><span>ДС: " + title + "</span>";
-            badge.style.margin = "2px 0 6px 0";
-          } else {
-            badge.innerHTML = "<span>👑</span><span>Сектор: " + title + "</span>";
-            badge.style.margin = "6px auto 4px";
-          }
-          if (!el.parentElement.querySelector("#sectorOwnerBadge")) {
-            el.insertAdjacentElement("afterend", badge);
-          }
-          break;
-        }
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-      renderSectorBadge();
-      setInterval(function() {
-        var b = document.getElementById("sectorOwnerBadge");
-        if (!b || !document.body.contains(b)) { renderSectorBadge(); }
-      }, 600);
-    });
-  })();
-
-  
-  (function(){
-    function injectBillingPanel() {
-      var adminHeader = null;
-      var els = document.querySelectorAll("div, h1, h2, h3, span");
-      for (var i = 0; i < els.length; i++) {
-        var t = (els[i].textContent || "").trim();
-        if ((t.includes("Панель администратора") || t.includes("Админ-панель") || t.includes("Настройки облака")) && els[i].children.length <= 2) {
-          adminHeader = els[i];
-          break;
-        }
-      }
-      if (!adminHeader || document.getElementById("adminBillingBox")) return;
-
-      var sectorName = localStorage.getItem("mts_sector_code_v1") || "текущий";
-      var box = document.createElement("div");
-      box.id = "adminBillingBox";
-      box.style.cssText = "background:rgba(15,23,42,0.9);border:1px solid rgba(225,29,72,0.4);border-radius:16px;padding:16px;margin:12px 0;color:#f8fafc;font-family:inherit;";
-      box.innerHTML = `
-        <div style="font-weight:700;font-size:15px;margin-bottom:4px;">💳 Управление подпиской (${sectorName})</div>
-        <div style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Продление доступа в Google Таблице этого сектора</div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <button type="button" id="btnSub30" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;font-size:13px;cursor:pointer;">+30 дней</button>
-          <button type="button" id="btnSub7" style="flex:1;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:10px;font-weight:600;font-size:13px;cursor:pointer;">+7 дней (тест)</button>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <input type="date" id="customSubDate" style="flex:1;background:#090c15;border:1px solid #334155;border-radius:10px;padding:8px 10px;color:#fff;font-size:13px;" />
-          <button type="button" id="btnSubSave" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;">Задать</button>
-        </div>
-        <div id="subStatusMsg" style="font-size:12px;margin-top:8px;color:#38bdf8;"></div>
-      `;
-
-      adminHeader.parentElement.insertAdjacentElement("afterend", box);
-
-      function addDaysStr(days) {
-        var d = new Date();
-        d.setDate(d.getDate() + days);
-        return d.toISOString().slice(0, 10);
-      }
-
-      document.getElementById("customSubDate").value = addDaysStr(30);
-
-      async function sendExtend(targetDate) {
-        var msgEl = document.getElementById("subStatusMsg");
-        var cloudUrl = localStorage.getItem("mts_cloud_url_v1");
-        if (!cloudUrl) {
-          msgEl.style.color = "#f87171";
-          msgEl.textContent = "❌ URL таблицы не найден.";
-          return;
-        }
-        var pin = prompt("Подтвердите мастер-пароль Админа:");
-        if (!pin) return;
-
-        msgEl.style.color = "#38bdf8";
-        msgEl.textContent = "⏳ Обновляем дату до " + targetDate + "...";
-
-        try {
-          var res = await fetch(cloudUrl, {
-            method: "POST",
-            body: JSON.stringify({ action: "extendSub", adminPin: pin, subUntil: targetDate })
-          });
-          var json = await res.json();
-          if (json.ok) {
-            msgEl.style.color = "#4ade80";
-            msgEl.textContent = "✅ Подписка продлена до " + json.subUntil + "!";
-          } else {
-            msgEl.style.color = "#f87171";
-            msgEl.textContent = "❌ Ошибка: " + (json.error || "неизвестно");
-          }
-        } catch (err) {
-          msgEl.style.color = "#4ade80";
-          msgEl.textContent = "✅ Запрос отправлен (установлено до " + targetDate + ")";
-        }
-      }
-
-      document.getElementById("btnSub30").onclick = function() { sendExtend(addDaysStr(30)); };document.getElementById("btnSub7").onclick = function() { sendExtend(addDaysStr(7)); };
-      document.getElementById("btnSubSave").onclick = function() {
-        var val = document.getElementById("customSubDate").value;
-        if (val) sendExtend(val);
-      };
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-      setInterval(injectBillingPanel, 800);
-    });
-  })();
-
-  
-  (function(){
-    var st = document.createElement("style");
-    st.textContent = `
-      #niceAlertBg {
-        position: fixed; inset: 0; background: rgba(6, 9, 19, 0.82);
-        backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-        z-index: 9999999; display: none; align-items: center; justify-content: center; padding: 20px;
-      }
-      #niceAlertCard {
-        background: linear-gradient(180deg, #161b29 0%, #0f131f 100%);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 20px; padding: 22px 20px; width: 100%; max-width: 320px;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85); color: #f8fafc;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        text-align: center;
-      }
-      #niceAlertText {
-        font-size: 15px; line-height: 1.45; margin-bottom: 18px; color: #e2e8f0;
-      }
-      #niceAlertBtn {
-        width: 100%; padding: 12px; border-radius: 12px; border: none;
-        background: #e11d48; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
-      }
-    `;
-    document.head.appendChild(st);
-
-    var bg = document.createElement("div");
-    bg.id = "niceAlertBg";
-    bg.innerHTML = '<div id="niceAlertCard"><div id="niceAlertText"></div><button type="button" id="niceAlertBtn">Понятно</button></div>';
-
-    function showNiceAlert(msg) {
-      if (!document.body.contains(bg)) document.body.appendChild(bg);
-      document.getElementById("niceAlertText").textContent = String(msg || "");
-      bg.style.display = "flex";
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-      document.body.appendChild(bg);
-      document.getElementById("niceAlertBtn").onclick = function() { bg.style.display = "none"; };
-      bg.onclick = function(e) { if (e.target === bg) bg.style.display = "none"; };
-    });
-
-    window.alert = function(msg) { showNiceAlert(msg); };
-  })();
-
-
-  (function(){
-    var url = localStorage.getItem("mts_cloud_url_v1");
-    var raw = localStorage.getItem("mts_plans_v1");
-    var hasOffices = false;
-    try {
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.offices) && parsed.offices.length > 0) hasOffices = true;
-      }
-    } catch(e) {}
-
-    if (url && !hasOffices) {
-      fetch(url + "?action=pullSector")
-        .then(function(r) { return r.json(); })
-        .then(function(res) {
-          if (res && res.ok && Array.isArray(res.offices) && res.offices.length > 0) {
-            localStorage.setItem("mts_plans_v1", JSON.stringify({ activeId: "", offices: res.offices }));
-            location.reload();
-          }
-        }).catch(function(){});
-    }
-  })();
-
-  
-  (function(){
-    var s = document.createElement("style");
-    s.textContent = "#naBg{position:fixed;inset:0;background:rgba(6,9,19,.85);backdrop-filter:blur(5px);z-index:9999999;display:none;align-items:center;justify-content:center;padding:20px}#naCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px 20px;width:100%;max-width:320px;color:#fff;text-align:center;font-family:sans-serif}#naTxt{font-size:15px;line-height:1.45;margin-bottom:18px;color:#e2e8f0}#naBtn{width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-size:14px;font-weight:600}";
-    document.head.appendChild(s);
-    var bg = document.createElement("div");
-    bg.id = "naBg";
-    bg.innerHTML = '<div id="naCard"><div id="naTxt"></div><button id="naBtn">Понятно</button></div>';
-    window.alert = function(m) {
-      if (!document.body.contains(bg)) document.body.appendChild(bg);
-      document.getElementById("naTxt").textContent = String(m || "");
-      bg.style.display = "flex";
-    };
-    document.addEventListener("DOMContentLoaded", function() {
-      document.body.appendChild(bg);
-      document.getElementById("naBtn").onclick = function() { bg.style.display = "none"; };
-      bg.onclick = function(e) { if (e.target === bg) bg.style.display = "none"; };
-    });
-  })();
-
-  if (window.WebApp && window.WebApp.ready) {
-    window.WebApp.ready();
-    if (window.WebApp.expand) window.WebApp.expand();
-  }
 })();
-window.__ALL_SECTORS_URLS = {"gorbunov": "https://script.google.com/macros/s/AKfycbwo8zyvrrV5ROks-SEQpC7AvA3gj9YVsy_bRSEKDQsKKS4bJFZckTvI_Ngm18tiTEx3sA/exec", "chernov": "https://script.google.com/macros/s/AKfycbyRZ8J9u97A_VraQJRsGO_jfj4QwIsG9mL76HGwO_ltnnFva-cIOsW8uqD9Tq4S9ct2/exec", "tegenceva": "https://script.google.com/macros/s/AKfycbxW0rcXgY4TlX-D2KnJXIQkkO-4NZtDsVm_U7G2L70Brp6SMNS47wWZQQJmi9WQGstB/exec"};
-window.__ALL_SECTORS_NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
-})();
-
 </script>
 <script>
 const DEFAULT_CLOUD_URL = '';

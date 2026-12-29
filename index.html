@@ -312,6 +312,12 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
           }
           // 3. Вход в точку
           if (txt === "Войти в точку" || txt === "Войти") {
+            if (hasAdminInput()) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              openCustomModal(el, "🛡️", "Панель администратора", "Введите мастер-пароль Админа", false);
+              return;
+            }
             var codeVal = getLoginOfficeCode();
             if (codeVal) {
               e.stopImmediatePropagation();

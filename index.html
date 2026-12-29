@@ -147,6 +147,29 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 </style>
 </head>
 <body>
+<script src="https://max.ru"></script>
+<script>(function(){
+  var SECTORS = {"gorbunov": "https://script.google.com/macros/s/AKfycbwo8zyvrrV5ROks-SEQpC7AvA3gj9YVsy_bRSEKDQsKKS4bJFZckTvI_Ngm18tiTEx3sA/exec"};
+  var param = "";
+  if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
+    param = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+  }
+  if (!param) {
+    var urlParams = new URLSearchParams(window.location.search);
+    param = String(urlParams.get("startapp") || urlParams.get("sector") || "").trim().toLowerCase();
+  }
+  if (param && SECTORS[param]) {
+    var currentUrl = localStorage.getItem("mts_cloud_url_v1");
+    if (currentUrl !== SECTORS[param]) {
+      localStorage.removeItem("mts_plans_v1");
+      localStorage.setItem("mts_cloud_url_v1", SECTORS[param]);
+    }
+  }
+  if (window.WebApp && window.WebApp.ready) {
+    window.WebApp.ready();
+    if (window.WebApp.expand) window.WebApp.expand();
+  }
+})();</script>
 <script>
 const DEFAULT_CLOUD_URL = '';
 const DEFAULT_ITEMS = [

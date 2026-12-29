@@ -221,7 +221,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     inp.onkeydown = function(e) { if (e.key === "Enter") submitM(); };
 
     document.addEventListener("click", function(e) {
-      if (bypass) return;
+      if (bypass || e.target.closest("#mBg")) return;
       var btn = e.target.closest("button") || e.target;
       var txt = (btn.textContent || "").trim();
       if (txt === "👑 Вход для ДС" || txt === "Вход для ДС" || txt === "👑 ДС" || txt === "ДС") {

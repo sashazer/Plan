@@ -124,7 +124,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 </style>
 </head>
 <body>
-<script src="https://max.ru"></script>
+<script src="https://st.max.ru/js/max-web-app.js"></script>
 <script>
 (function(){
   var SECTORS = JSON.parse(decodeURIComponent(escape(atob("eyJnb3JidW5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYndvOHp5dnJyVjVST2tzLVNFUXBDN0F2QTNnajlZVnN5X2JSU0VLRFFzS0tTNGJKRlpja1R2SV9OZ20xOHRpVEV4M3NBL2V4ZWMiLCAiY2hlcm5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnlSWjhKOXU5N0FfVnJhUUpSc0dPX2pmajRRd0lzRzltTDc2SEd3T19sdG5uRnZhLWNJT3NXOHVxRDlUcTRTOWN0Mi9leGVjIiwgInRlZ2VuY2V2YSI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnhXMHJjWGdZNFRsWC1EMktuSlhJUWtrTy00Tlp0RHNWbV9VN0cyTDcwQnJwNlNNTlM0N3dXWlFRSm1pOVdRR3N0Qi9leGVjIn0="))));
@@ -152,15 +152,8 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   }
 
   detectSector();
-  var tries = 0, poll = setInterval(function() {
-    tries++;
-    if (detectSector()) { clearInterval(poll); if (typeof syncPull === "function" && typeof getActiveOffice === "function" && getActiveOffice()) syncPull(true); }
-    if (window.WebApp && window.WebApp.ready) { window.WebApp.ready(); if (window.WebApp.expand) window.WebApp.expand(); }
-    if (tries > 20) clearInterval(poll);
-  }, 150);
-
+  if (window.WebApp && window.WebApp.ready) { window.WebApp.ready(); if (window.WebApp.expand) window.WebApp.expand(); }
   var cachedSubUntil = null, subFetched = false;
-
   function formatSubBadge(badge, subUntil) {
     var clean = String(subUntil).split("T")[0].trim();
     var end = new Date(clean + "T00:00:00");
@@ -179,13 +172,11 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
     if (sName) {
       var target = (!ctx.dsMode && !ctx.adminMode && !ctx.st && ctx.lockCard) ? ctx.lockCard.querySelector(".lock-title") : ctx.headerTitle;
       if (target) {
-        var b = document.createElement("div");
-        b.className = "sec-owner-badge";
+        var b = document.createElement("div"); b.className = "sec-owner-badge";
         b.textContent = (ctx.dsMode ? "👑 ДС: " : "👑 Сектор: ") + sName;
         target.insertAdjacentElement("afterend", b);
       }
     }
-
     var oldSub = document.getElementById("dsSubBadge");
     if (oldSub) oldSub.remove();
     if (ctx.dsMode && ctx.kpiList) {
@@ -207,7 +198,6 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
         } else if (fb) formatSubBadge(badge, fb);
       } else if (fb) formatSubBadge(badge, fb);
     }
-
     if (ctx.adminMode && ctx.kpiList && !document.getElementById("admBillBox")) {
       var opts = Object.keys(SECTORS).map(function(k) {
         return '<option value="' + k + '" ' + (k === sc ? 'selected' : '') + '>' + String(NAMES[k] || k).replace(/</g, '&lt;') + ' (' + k + ')</option>';

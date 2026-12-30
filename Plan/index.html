@@ -1,6 +1,32 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>
+(function(){
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (opts && opts.method && opts.method.toUpperCase() === "POST" && typeof opts.body === "string") {
+      try {
+        var b = JSON.parse(opts.body);
+        var tok = sessionStorage.getItem("mts_session_token") || "";
+        if (tok && b.action && b.action !== "auth" && !b.token) {
+          b.token = tok;
+          opts.body = JSON.stringify(b);
+        }
+        return origFetch.call(this, url, opts).then(function(res) {
+          if (b.action === "auth") {
+            res.clone().json().then(function(j) {
+              if (j && j.ok && j.token) sessionStorage.setItem("mts_session_token", j.token);
+            }).catch(function(){});
+          }
+          return res;
+        });
+      } catch(e) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Планы • МТС</title>
@@ -210,7 +236,7 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
       function checkDays() {
         var u = SECTORS[document.getElementById("admSel").value], info = document.getElementById("subDaysInfo");
         info.style.color = "#94a3b8"; info.textContent = "⏳ Загрузка...";
-        fetch(u + "?action=getSub&adminPin=" + encodeURIComponent(sessionAdminPin || "")).then(function(r) { return r.json(); }).then(function(j) {
+        fetch(u, { method: "POST", body: JSON.stringify({ action: "getSub", token: sessionStorage.getItem("mts_session_token") || "", adminPin: sessionAdminPin || "" }) }).then(function(r) { return r.json(); }).then(function(j) {
           if (!j.ok) { info.textContent = "⚠️ Обновите скрипт таблицы"; return; }
           if (!j.subUntil) { info.style.color = "#38bdf8"; info.textContent = "♾️ Безлимит"; return; }
           var diff = Math.round((new Date(j.subUntil + "T00:00:00") - new Date().setHours(0,0,0,0)) / 86400000);

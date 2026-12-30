@@ -498,7 +498,7 @@ async function openOfficeByCode(raw) {
     const ent = await uiPrompt('Введите мастер-пароль', '', true, '🛡️ Админ-панель');
     if (ent === null) return;
     const ok = await checkServerAuth('ADMIN', '', ent.trim());
-    if (!ok) { await uiAlert('Неверный пароль Админа!'); return; }
+    if (!ok) { await uiAlert(window.__LAST_AUTH_ERR || 'Неверный пароль Админа!'); window.__LAST_AUTH_ERR = ''; return; }
     sessionAdminPin = ent.trim();
     adminMode = true; dsMode = false; appState.activeId = '';
     render(); fetchServerPins(); return;

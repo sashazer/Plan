@@ -168,6 +168,22 @@
   };
 })();
 </script><script>(function(){
+  // 1. Автоподстановка токена сессии во все POST-запросы
+  var rawFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (opts && opts.method && String(opts.method).toUpperCase() === "POST" && typeof opts.body === "string") {
+      try {
+        var b = JSON.parse(opts.body);
+        var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+        if (tok && b.action && b.action !== "auth" && !b.token) {
+          b.token = tok;
+          opts.body = JSON.stringify(b);
+        }
+      } catch(e) {}
+    }
+    return rawFetch.apply(this, arguments);
+  };
+
   function fmtDateRu(iso) {
     if (!iso || iso.indexOf("-") === -1) return iso || "не задана";
     var p = iso.split("T")[0].split("-");
@@ -202,29 +218,62 @@
     var isDs = bodyTxt.indexOf("Кабинет ДС") !== -1;
     var isAdm = bodyTxt.indexOf("Админ-панель") !== -1;
     var old = document.getElementById("liveSubBanner");
+    var drBtn = document.getElementById("copyDrSliceBtn");
+
     if (!isDs && !isAdm) {
       if (old) old.remove();
+      if (drBtn) drBtn.remove();
       return;
     }
-    if (!old) {
-      var target = null;
-      var btns = document.querySelectorAll("button");
-      for (var i = 0; i < btns.length; i++) {
-        var t = btns[i].textContent || "";
-        if (t.indexOf("Скопировать отчёт") !== -1 || t.indexOf("Изменить URL") !== -1) {
-          target = btns[i];
-          break;
-        }
+
+    var target = null;
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = btns[i].textContent || "";
+      if (t.indexOf("Скопировать отчёт") !== -1 || t.indexOf("Изменить URL") !== -1) {
+        target = btns[i];
+        break;
       }
-      if (!target) return;
+    }
+    if (!target) return;
+
+    if (!old) {
       old = document.createElement("div");
       old.id = "liveSubBanner";
       old.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:#1e293b;color:#94a3b8;font-size:13px;text-align:center;";
       old.textContent = "⏳ Проверка подписки...";
       target.insertAdjacentElement("beforebegin", old);
-
       var cached = localStorage.getItem("mts_sub_until_v1") || "";
       if (cached) paintBadge(old, cached);
+    }
+
+    if (isDs && !drBtn) {
+      drBtn = document.createElement("button");
+      drBtn.id = "copyDrSliceBtn";
+      drBtn.style.cssText = "width:100%;margin:6px 0 8px;padding:11px;border-radius:12px;font-weight:700;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;cursor:pointer;";
+      drBtn.textContent = "📋 Скопировать срез для ДР";
+      drBtn.onclick = function() {
+        var raw = localStorage.getItem("mts_plans_dynamic_v4");
+        var st = raw ? JSON.parse(raw) : {};
+        var list = Array.isArray(st.offices) ? st.offices : [];
+        var now = new Date(), h = now.getHours();
+        var slice = h < 15 ? "14:00" : h < 18 ? "17:00" : "Закрытие";var dt = String(now.getDate()).padStart(2, "0") + "." + String(now.getMonth() + 1).padStart(2, "0");
+        var totPlan = 0, totFact = 0, daySum = 0, passedCnt = 0, lines = [];
+        list.forEach(function(o) {
+          var p = Number(o.plan) || 0, f = Number(o.fact) || 0, d = Number(o.dayTotal) || 0;
+          totPlan += p; totFact += f; daySum += d;
+          if (o.dayPassed || d > 0) passedCnt++;
+          var pct = p > 0 ? Math.round((f / p) * 100) : 0;
+          lines.push(((o.dayPassed || d > 0) ? "✅ " : "⏳ ") + (o.name || "ТТ") + ": день " + d.toLocaleString("ru-RU") + " ₽ | мес " + pct + "%");
+        });
+        var totPct = totPlan > 0 ? ((totFact / totPlan) * 100).toFixed(1) : "0.0";
+        var rep = "📊 Срез " + slice + " (" + dt + ")\n💰 За день: " + daySum.toLocaleString("ru-RU") + " ₽ (сдали " + passedCnt + " из " + list.length + ")\n📈 Месяц: " + totPct + "% (" + totFact.toLocaleString("ru-RU") + " / " + totPlan.toLocaleString("ru-RU") + " ₽)\n\n" + lines.join("\n");
+        navigator.clipboard.writeText(rep).then(function() {
+          drBtn.textContent = "✅ Срез скопирован!";
+          setTimeout(function() { drBtn.textContent = "📋 Скопировать срез для ДР"; }, 2500);
+        });
+      };
+      target.insertAdjacentElement("beforebegin", drBtn);
     }
 
     if (Date.now() - lastFetchTs > 15000) {
@@ -243,7 +292,6 @@
       }
     }
   }
-
   setInterval(ensureWidgets, 800);
 })();
 </script><script>
@@ -338,7 +386,7 @@ async function checkServerAuth(role, code, pin) {
     });
     const res = await resp.json();
     if (res && res.ok) {
-      if (res.token) sessionStorage.setItem('mts_session_token', res.token);
+      if (res.token) sessionStorage.setItem('mts_session_token', res.token); localStorage.setItem('mts_session_token', res.token);
       return true;
     }
     window.__LAST_AUTH_ERR = (res && res.error) ? res.error : '';

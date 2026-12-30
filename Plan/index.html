@@ -277,7 +277,7 @@ function getCloudUrl() { return (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_
 function setSyncMsg(txt, err) { syncStatus.textContent = txt; syncStatus.style.color = err ? '#ff4d5a' : 'var(--muted)'; }
 async function checkServerAuth(role, code, pin) {
   const url = getCloudUrl();
-  if (!url) return false;
+  if (!url) { window.__LAST_AUTH_ERR = "Не задан URL таблицы сектора!"; return false; }
   try {
     const resp = await fetch(url, {
       method: "POST",

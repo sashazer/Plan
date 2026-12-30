@@ -160,39 +160,105 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   window.__ALL_NAMES = NAMES;
   window.__ALL_SUBS = {"gorbunov": "2027-01-31", "chernov": "2027-01-31", "tegenceva": "2027-01-31"};
   (function(){
-  setInterval(function() {
-    var dsVisible = Array.from(document.querySelectorAll("div, h1, h2, span")).find(function(el) {
-      return el.children.length === 0 && (el.textContent || "").trim() === "Кабинет ДС" && el.offsetParent !== null;
-    });
-    if (dsVisible && !document.getElementById("dsSubBadge")) {
-      var sc = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
-      var subs = window.__ALL_SUBS || {};
-      var subUntil = subs[sc];
-      if (!subUntil) return;
+  var cachedSubUntil = null;
+  var detectedScriptUrl = "";
+  var isFetching = false;
 
-      var end = new Date(subUntil + "T00:00:00");
-      var now = new Date(); now.setHours(0, 0, 0, 0);
-      var diff = Math.round((end - now) / 86400000);
-
-      var color = "#4ade80", text = "🟢 Подписка активна: " + diff + " дн. (до " + subUntil + ")";
-      if (diff < 0) { color = "#f87171"; text = "🔴 Подписка истекла " + Math.abs(diff) + " дн. назад (до " + subUntil + ")"; }
-      else if (diff === 0) { color = "#facc15"; text = "🟡 Последний день подписки! (до " + subUntil + ")"; }
-      else if (diff <= 3) { color = "#facc15"; text = "🟡 Осталось " + diff + " дн. (до " + subUntil + ")"; }
-
-      var badge = document.createElement("div");
-      badge.id = "dsSubBadge";
-      badge.style.cssText = "background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:8px 12px;margin:8px 0 4px 0;font-size:12px;font-weight:700;text-align:center;color:" + color + ";";
-      badge.textContent = text;
-
-      var pinBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
-        return (b.textContent || "").includes("Пароль ДС") && b.offsetParent !== null;
+  var origFetch = window.fetch;
+  if (origFetch) {
+    window.fetch = function(input, init) {
+      var urlStr = (typeof input === "string") ? input : (input && input.url) || "";
+      if (urlStr.indexOf("https://google.com") === 0) {
+        detectedScriptUrl = urlStr.split("?")[0];
+      }
+      return origFetch.apply(this, arguments).then(function(res) {
+        if (urlStr.indexOf("https://google.com") === 0) {
+          res.clone().json().then(function(data) {
+            if (data && data.subUntil) {
+              cachedSubUntil = data.subUntil;
+            }
+          }).catch(function(){});
+        }
+        return res;
       });
-      if (pinBtn && pinBtn.parentElement) {
-        pinBtn.parentElement.insertBefore(badge, pinBtn);
-      } else if (dsVisible.parentElement) {
-        dsVisible.parentElement.insertAdjacentElement("afterend", badge);
+    };
+  }
+
+  function findScriptUrl() {
+    if (detectedScriptUrl) return detectedScriptUrl;
+    var keys = Object.keys(localStorage);
+    for (var i = 0; i < keys.length; i++) {
+      var val = localStorage.getItem(keys[i]) || "";
+      if (val.indexOf("https://google.com") === 0) {
+        return val.split("?")[0].trim();
       }
     }
+    return "";
+  }
+
+  function renderBadge(pinBtn, subUntil) {
+    if (!subUntil || document.getElementById("dsSubBadge")) return;
+
+    var cleanDate = String(subUntil).split("T")[0].trim();
+    var end = new Date(cleanDate + "T00:00:00");
+    if (isNaN(end.getTime())) return;
+
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    var diff = Math.round((end - now) / 86400000);
+
+    var color = "#4ade80";
+    var text = "🟢 Подписка активна: " + diff + " дн. (до " + cleanDate + ")";
+    if (diff < 0) {
+      color = "#f87171";
+      text = "🔴 Подписка истекла " + Math.abs(diff) + " дн. назад (до " + cleanDate + ")";
+    } else if (diff === 0) {
+      color = "#facc15";
+      text = "🟡 Последний день подписки! (до " + cleanDate + ")";
+    } else if (diff <= 3) {
+      color = "#facc15";
+      text = "🟡 Осталось " + diff + " дн. (до " + cleanDate + ")";
+    }
+
+    var badge = document.createElement("div");
+    badge.id = "dsSubBadge";
+    badge.style.cssText = "background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:8px 12px;margin:8px 0 6px 0;font-size:12px;font-weight:700;text-align:center;color:" + color + ";";
+    badge.textContent = text;
+
+    if (pinBtn && pinBtn.parentElement) {
+      pinBtn.parentElement.insertBefore(badge, pinBtn);
+    }
+  }
+
+  setInterval(function() {
+    var pinBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
+      return (b.textContent || "").includes("Пароль ДС") && b.offsetParent !== null;
+    });
+
+    if (!pinBtn || document.getElementById("dsSubBadge")) return;
+
+    if (cachedSubUntil) {
+      renderBadge(pinBtn, cachedSubUntil);
+      return;
+    }
+
+    if (isFetching) return;
+    var url = findScriptUrl();
+    if (!url) return;
+
+    isFetching = true;
+    origFetch(url + "?action=pullSector")
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        isFetching = false;
+        if (data && data.subUntil) {
+          cachedSubUntil = data.subUntil;
+          renderBadge(pinBtn, cachedSubUntil);
+        }
+      })
+      .catch(function() {
+        isFetching = false;
+      });
   }, 500);
 })();
 

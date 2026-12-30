@@ -108,28 +108,38 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 .undo-btn{left:12px;background:#1e293b;border:1.5px solid #fde047;color:#fde047}
 .top-btn{right:12px;background:#e30613;border:1.5px solid rgba(255,255,255,.4);color:#fff}
 .undo-btn.show,.top-btn.show{opacity:1;pointer-events:auto}
+
+.ui-modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.86);backdrop-filter:blur(6px);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}
+.ui-modal-card{background:linear-gradient(165deg,#182034,#0d121f);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;width:100%;max-width:340px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.85)}
+.ui-modal-title{font-size:16px;font-weight:900;margin-bottom:6px;color:#f8fafc}
+.ui-modal-sub{font-size:12.5px;color:#94a3b8;margin-bottom:14px;line-height:1.4;white-space:pre-line}
+.ui-modal-inp{width:100%;background:#060911;border:1.5px solid #334155;border-radius:12px;padding:11px;color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:14px;outline:none}
+.ui-modal-inp:focus{border-color:#38bdf8}
+.ui-modal-btns{display:flex;gap:8px}
+.ui-modal-btn{flex:1;padding:11px;border-radius:12px;border:none;font-weight:800;font-size:13.5px;cursor:pointer}
+.ui-modal-can{background:#1e293b;color:#cbd5e1}
+.ui-modal-ok{background:linear-gradient(135deg,#ff2432,#b8040f);color:#fff}
+.sec-owner-badge{display:inline-block;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin:2px 0 6px}
+.ds-sub-badge{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:12px;font-weight:800;text-align:center}
 </style>
 </head>
 <body>
-<script src="https://st.max.ru/js/max-web-app.js"></script>
+<script src="https://max.ru"></script>
 <script>
 (function(){
   var SECTORS = JSON.parse(decodeURIComponent(escape(atob("eyJnb3JidW5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYndvOHp5dnJyVjVST2tzLVNFUXBDN0F2QTNnajlZVnN5X2JSU0VLRFFzS0tTNGJKRlpja1R2SV9OZ20xOHRpVEV4M3NBL2V4ZWMiLCAiY2hlcm5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnlSWjhKOXU5N0FfVnJhUUpSc0dPX2pmajRRd0lzRzltTDc2SEd3T19sdG5uRnZhLWNJT3NXOHVxRDlUcTRTOWN0Mi9leGVjIiwgInRlZ2VuY2V2YSI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnhXMHJjWGdZNFRsWC1EMktuSlhJUWtrTy00Tlp0RHNWbV9VN0cyTDcwQnJwNlNNTlM0N3dXWlFRSm1pOVdRR3N0Qi9leGVjIn0="))));
   var NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева"};
+  window.__ALL_URLS = SECTORS;
+  window.__ALL_NAMES = NAMES;
+  window.__ALL_SUBS = {"gorbunov": "2027-01-31", "chernov": "2027-01-31", "tegenceva": "2027-01-31"};
+  window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};
+  window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина"}, "dr_2": {"name": "Регион 2 (Чернов и др.)"}};
 
   function detectSector() {
     var p = "";
-    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
-      p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
-    }
-    if (!p) {
-      var up = new URLSearchParams(window.location.search);
-      p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase();
-    }
-    if (!p && window.location.hash) {
-      var hp = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      p = String(hp.get("startapp") || hp.get("WebAppStartParam") || hp.get("sector") || "").trim().toLowerCase();
-    }
+    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+    if (!p) { var up = new URLSearchParams(window.location.search); p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase(); }
+    if (!p && window.location.hash) { var hp = new URLSearchParams(window.location.hash.replace(/^#/, "")); p = String(hp.get("startapp") || hp.get("WebAppStartParam") || hp.get("sector") || "").trim().toLowerCase(); }
     if (p && SECTORS[p]) {
       if (localStorage.getItem("mts_cloud_url_v1") !== SECTORS[p]) {
         localStorage.removeItem("mts_plans_dynamic_v4"); localStorage.removeItem("sub_blocked");
@@ -142,336 +152,96 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   }
 
   detectSector();
-  var tries = 0;
-  var poll = setInterval(function() {
+  var tries = 0, poll = setInterval(function() {
     tries++;
-    if (detectSector()) {
-      clearInterval(poll);
-      if (typeof syncPull === "function" && typeof getActiveOffice === "function" && getActiveOffice()) syncPull(true);
-    }
-    if (window.WebApp && window.WebApp.ready) {
-      window.WebApp.ready();
-      if (window.WebApp.expand) window.WebApp.expand();
-    }
+    if (detectSector()) { clearInterval(poll); if (typeof syncPull === "function" && typeof getActiveOffice === "function" && getActiveOffice()) syncPull(true); }
+    if (window.WebApp && window.WebApp.ready) { window.WebApp.ready(); if (window.WebApp.expand) window.WebApp.expand(); }
     if (tries > 20) clearInterval(poll);
   }, 150);
 
-  window.__ALL_URLS = SECTORS;
-  window.__ALL_NAMES = NAMES;
-  window.__ALL_SUBS = {"gorbunov": "2027-01-31", "chernov": "2027-01-31", "tegenceva": "2027-01-31"};
-  (function() {
-  const STORAGE_KEY = 'ds_sub_until_cache';
-  let currentSubUntil = sessionStorage.getItem(STORAGE_KEY) || '';
+  var cachedSubUntil = null, subFetched = false;
 
-  function extractSubUntil(obj) {
-    if (!obj || typeof obj !== 'object') return null;
-    if (typeof obj.subUntil === 'string' && obj.subUntil.trim()) return obj.subUntil.trim();
-    if (typeof obj.sub_until === 'string' && obj.sub_until.trim()) return obj.sub_until.trim();
-    for (const key in obj) {
-      if (obj[key] && typeof obj[key] === 'object') {
-        const found = extractSubUntil(obj[key]);
-        if (found) return found;
-      }
-    }
-    return null;
+  function formatSubBadge(badge, subUntil) {
+    var clean = String(subUntil).split("T")[0].trim();
+    var end = new Date(clean + "T00:00:00");
+    if (isNaN(end.getTime())) return;
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var diff = Math.round((end - now) / 86400000);
+    var dd = clean.split("-").reverse().join(".");
+    badge.style.color = diff < 0 ? "#f87171" : diff <= 3 ? "#facc15" : "#4ade80";
+    badge.textContent = diff < 0 ? ("🔴 Подписка истекла " + Math.abs(diff) + " дн. назад (до " + dd + ")") : diff === 0 ? ("🟡 Последний день подписки! (до " + dd + ")") : ("🟢 Подписка активна: " + diff + " дн. (до " + dd + ")");
   }
 
-  const origFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const response = await origFetch.apply(this, args);
-    try {
-      const clone = response.clone();
-      clone.text().then(text => {
-        if (text && (text.includes('subUntil') || text.includes('sub_until'))) {
-          const data = JSON.parse(text);
-          const dateStr = extractSubUntil(data);
-          if (dateStr) {
-            currentSubUntil = dateStr;
-            sessionStorage.setItem(STORAGE_KEY, dateStr);
-            renderBadge();
-          }
-        }
-      }).catch(() => {});
-    } catch (e) {}
-    return response;
+  window.onAppRender = function(ctx) {
+    var sc = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
+    var sName = NAMES[sc] || sc;
+    document.querySelectorAll(".sec-owner-badge").forEach(function(el) { el.remove(); });
+    if (sName) {
+      var target = (!ctx.dsMode && !ctx.adminMode && !ctx.st && ctx.lockCard) ? ctx.lockCard.querySelector(".lock-title") : ctx.headerTitle;
+      if (target) {
+        var b = document.createElement("div");
+        b.className = "sec-owner-badge";
+        b.textContent = (ctx.dsMode ? "👑 ДС: " : "👑 Сектор: ") + sName;
+        target.insertAdjacentElement("afterend", b);
+      }
+    }
+
+    var oldSub = document.getElementById("dsSubBadge");
+    if (oldSub) oldSub.remove();
+    if (ctx.dsMode && ctx.kpiList) {
+      var badge = document.createElement("div");
+      badge.id = "dsSubBadge"; badge.className = "ds-sub-badge"; badge.style.color = "#94a3b8";
+      badge.textContent = "⏳ Проверка подписки...";
+      ctx.kpiList.insertAdjacentElement("beforebegin", badge);
+      var fb = window.__ALL_SUBS[sc] || "";
+      if (cachedSubUntil) formatSubBadge(badge, cachedSubUntil);
+      else if (!subFetched) {
+        subFetched = true;
+        var url = (localStorage.getItem("mts_cloud_url_v1") || "").trim();
+        if (url) {
+          fetch(url + "?action=pullSector").then(function(r) { return r.json(); }).then(function(d) {
+            cachedSubUntil = (d && d.subUntil) ? d.subUntil : fb;
+            var elB = document.getElementById("dsSubBadge");
+            if (elB && cachedSubUntil) formatSubBadge(elB, cachedSubUntil); else if (elB) elB.remove();
+          }).catch(function() { var elB = document.getElementById("dsSubBadge"); if (elB && fb) formatSubBadge(elB, fb); });
+        } else if (fb) formatSubBadge(badge, fb);
+      } else if (fb) formatSubBadge(badge, fb);
+    }
+
+    if (ctx.adminMode && ctx.kpiList && !document.getElementById("admBillBox")) {
+      var opts = Object.keys(SECTORS).map(function(k) {
+        return '<option value="' + k + '" ' + (k === sc ? 'selected' : '') + '>' + String(NAMES[k] || k).replace(/</g, '&lt;') + ' (' + k + ')</option>';
+      }).join("");
+      var box = document.createElement("div");
+      box.id = "admBillBox"; box.className = "kpi-card"; box.style.borderLeftColor = "#e11d48";
+      box.innerHTML = '<div class="ds-sec-title">💳 Продление подписки</div><select id="admSel" style="width:100%;background:#060911;border:1px solid #334155;border-radius:10px;padding:9px;color:#fff;font-weight:700;">' + opts + '</select><div id="subDaysInfo" class="mini-stat" style="padding:6px 8px;background:#060911;border-radius:8px;">⏳ Проверяем...</div><div style="display:flex;gap:8px;"><button id="b30" class="btn-primary" style="flex:1;padding:9px;">+30 дней</button><button id="b7" class="btn-secondary" style="flex:1;padding:9px;">+7 дней</button></div><div id="bMsg" class="mini-stat" style="color:#38bdf8;"></div>';
+      ctx.kpiList.insertAdjacentElement("afterbegin", box);
+
+      function checkDays() {
+        var u = SECTORS[document.getElementById("admSel").value], info = document.getElementById("subDaysInfo");
+        info.style.color = "#94a3b8"; info.textContent = "⏳ Загрузка...";
+        fetch(u + "?action=getSub&adminPin=" + encodeURIComponent(sessionAdminPin || "")).then(function(r) { return r.json(); }).then(function(j) {
+          if (!j.ok) { info.textContent = "⚠️ Обновите скрипт таблицы"; return; }
+          if (!j.subUntil) { info.style.color = "#38bdf8"; info.textContent = "♾️ Безлимит"; return; }
+          var diff = Math.round((new Date(j.subUntil + "T00:00:00") - new Date().setHours(0,0,0,0)) / 86400000);
+          info.style.color = diff < 0 ? "#f87171" : diff <= 3 ? "#facc15" : "#4ade80";
+          info.textContent = (diff < 0 ? "🔴 Истекла " + Math.abs(diff) + " дн. назад" : "🟢 Осталось " + diff + " дн.") + " (до " + j.subUntil + ")";
+        }).catch(function() { info.textContent = "❌ Ошибка сети"; });
+      }
+      function ext(days) {
+        var d = new Date(); d.setDate(d.getDate() + days);
+        var dt = d.toISOString().slice(0, 10), u = SECTORS[document.getElementById("admSel").value], msg = document.getElementById("bMsg");
+        msg.textContent = "⏳ Продлеваем...";
+        fetch(u, { method: "POST", body: JSON.stringify({ action: "extendSub", adminPin: sessionAdminPin || "", subUntil: dt }) }).then(function(r) { return r.json(); }).then(function(j) {
+          msg.textContent = j.ok ? "✅ Продлено до " + j.subUntil : "❌ " + j.error; if (j.ok) checkDays();
+        }).catch(function() { msg.textContent = "✅ Отправлено (до " + dt + ")"; });
+      }
+      document.getElementById("admSel").onchange = checkDays;
+      document.getElementById("b30").onclick = function() { ext(30); };
+      document.getElementById("b7").onclick = function() { ext(7); };
+      checkDays();
+    }
   };
-
-  function parseDate(str) {
-    if (!str) return null;
-    const clean = str.split('T')[0].trim();
-    const parts = clean.split('-');
-    if (parts.length === 3) {
-      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    }
-    const d = new Date(str);
-    return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  }
-
-  function renderBadge() {
-    if (!currentSubUntil) return;
-    const targetDate = parseDate(currentSubUntil);
-    if (!targetDate) return;
-
-    const btn = Array.from(document.querySelectorAll('button, div, a, span'))
-      .find(el => el.children.length === 0 && el.textContent && el.textContent.includes('Пароль ДС'));
-    if (!btn) return;
-
-    const anchor = btn.closest('button') || btn;
-    const parent = anchor.parentElement;
-    if (!parent) return;
-
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
-
-    const dd = String(targetDate.getDate()).padStart(2, '0');
-    const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
-    const yyyy = targetDate.getFullYear();
-    const formattedDate = `${dd}.${mm}.${yyyy}`;
-
-    let bg = 'rgba(16, 185, 129, 0.22)';
-    let border = 'rgba(52, 211, 153, 0.55)';
-    let color = '#a7f3d0';
-    let icon = '🟢';
-
-    if (diffDays <= 3 && diffDays > 0) {
-      bg = 'rgba(245, 158, 11, 0.25)';
-      border = 'rgba(251, 191, 36, 0.6)';
-      color = '#fde68a';
-      icon = '🟡';
-    } else if (diffDays <= 0) {
-      bg = 'rgba(239, 68, 68, 0.3)';
-      border = 'rgba(248, 113, 113, 0.7)';
-      color = '#fecaca';
-      icon = '🔴';
-    }
-
-    const daysLabel = diffDays > 0 ? `осталось ${diffDays} дн.` : 'истекла';
-    const text = `${icon} Подписка: ${daysLabel} (до ${formattedDate})`;
-
-    let badge = document.getElementById('dsSubBadge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'dsSubBadge';
-      badge.style.cssText = `
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 11px;
-        margin-bottom: 8px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.2px;
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-        width: fit-content;
-      `;
-      parent.insertBefore(badge, anchor);
-    }
-
-    badge.style.background = bg;
-    badge.style.border = `1px solid ${border}`;
-    badge.style.color = color;
-    if (badge.textContent !== text) {
-      badge.textContent = text;
-    }
-  }
-
-  const observer = new MutationObserver(() => renderBadge());
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  setInterval(renderBadge, 1500);
-})();
-
-  window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};
-  window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина"}, "dr_2": {"name": "Регион 2 (Чернов и др.)"}};
-
-  
-  document.addEventListener("DOMContentLoaded", function() {
-    var st = document.createElement("style");
-    st.textContent = "#mBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:999999;display:none;align-items:center;justify-content:center;padding:20px}#mCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff;font-family:sans-serif}#mTitle{font-size:17px;font-weight:700;margin-bottom:6px}#mSub{font-size:13px;color:#94a3b8;margin-bottom:14px;line-height:1.4}#mInp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:12px;color:#fff;font-size:18px;text-align:center;margin-bottom:16px;outline:none}#mBtns{display:flex;gap:10px}.mBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#mCan{background:#1e293b;color:#cbd5e1}#mOk{background:#e11d48;color:#fff}";
-    document.head.appendChild(st);
-
-    var bg = document.createElement("div");
-    bg.id = "mBg";
-    bg.innerHTML = '<div id="mCard"><div id="mTitle"></div><div id="mSub"></div><input id="mInp" type="password" inputmode="numeric" placeholder="••••" /><div id="mBtns"><button id="mCan" class="mBtn">Отмена</button><button id="mOk" class="mBtn">ОК</button></div></div>';
-    document.body.appendChild(bg);
-
-    var inp = document.getElementById("mInp"), mTitle = document.getElementById("mTitle"), mSub = document.getElementById("mSub"), mCan = document.getElementById("mCan");
-    var pending = null, bypass = false, cached = "", isAlert = false;
-    var origPrompt = window.prompt;
-
-    window.prompt = function() {
-      if (bypass) { bypass = false; return cached; }
-      return origPrompt.apply(window, arguments);
-    };
-
-    window.alert = function(msg) {
-      isAlert = true; pending = null;
-      mTitle.textContent = "Уведомление"; mSub.textContent = String(msg || "");
-      inp.style.display = "none"; mCan.style.display = "none";
-      bg.style.display = "flex";
-    };
-
-    function openPin(el, title, sub) {
-      isAlert = false; pending = el;
-      mTitle.textContent = title; mSub.textContent = sub;
-      inp.style.display = "block"; mCan.style.display = "block";
-      inp.value = ""; bg.style.display = "flex";
-      setTimeout(function() { inp.focus(); }, 50);
-    }
-
-    function closeM() { bg.style.display = "none"; pending = null; }
-    function submitM() {if (isAlert) { closeM(); return; }
-      if (!pending) return;
-      cached = inp.value.trim(); if (cached) sessionStorage.setItem("adm_session_pin", cached);
-      var t = pending; bypass = true; closeM(); t.click();
-    }
-
-    mCan.onclick = closeM;
-    document.getElementById("mOk").onclick = function() {
-      var btn = this;
-      if (btn.disabled) return;
-      btn.disabled = true;
-      setTimeout(function() { btn.disabled = false; }, 1200);
-      submitM();
-    };
-    inp.onkeydown = function(e) { if (e.key === "Enter") submitM(); };
-
-    document.addEventListener("click", function(e) {
-      if (bypass || e.target.closest("#mBg")) return;
-      var btn = e.target.closest("button") || e.target;
-      var txt = (btn.textContent || "").trim();
-      if (txt === "👑 Вход для ДС" || txt === "Вход для ДС" || txt === "👑 ДС" || txt === "ДС") {
-        e.stopImmediatePropagation(); e.preventDefault();
-        openPin(btn, "👑 Кабинет ДС", "Введите PIN-код руководителя"); return;
-      }
-      if (txt === "ОК" || txt === "OK") {
-        var allInps = document.querySelectorAll("input");
-        for (var i = 0; i < allInps.length; i++) {
-          if (allInps[i].id === "mInp") continue;
-          var v = (allInps[i].value || "").trim().toUpperCase();
-          if (v === "ADMIN" || v === "АДМИН") {
-            e.stopImmediatePropagation(); e.preventDefault();
-            openPin(btn, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
-          }
-          if (v && v.length <= 10) {
-            e.stopImmediatePropagation(); e.preventDefault();
-            openPin(btn, "🏪 Точка " + v, "Введите пароль точки (или нажмите ОК, если без пароля)"); return;
-          }
-        }
-      }
-      if (txt === "Войти в точку" || txt === "Войти") {
-        var codeInp = document.querySelector("input");
-        var cv = codeInp ? codeInp.value.trim().toUpperCase() : "";
-        if (cv === "ADMIN" || cv === "АДМИН") {
-          e.stopImmediatePropagation(); e.preventDefault();
-          openPin(btn, "🛡️ Админ-панель", "Введите мастер-пароль"); return;
-        }
-        if (cv) {
-          e.stopImmediatePropagation(); e.preventDefault();
-          openPin(btn, "🏪 Точка " + cv, "Введите пароль точки (или нажмите ОК, если без пароля)"); return;
-        }
-      }
-    }, true);
-
-    setInterval(function() {
-      var sc = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
-      var sName = window.__ALL_NAMES[sc] || sc;
-      if (sName) {
-        var els = document.querySelectorAll("div, span, h1, h2");
-        for (var i = 0; i < els.length; i++) {
-          var el = els[i];
-          if (el.children.length > 0 || el.offsetParent === null) continue;
-          var t = (el.textContent || "").trim();
-          if (t === "Вход в систему" || t === "Кабинет ДС" || t.startsWith("Планы ")) {
-            var parent = el.parentElement;
-            if (parent && !parent.querySelector(".sec-owner-badge")) {
-              var b = document.createElement("div");
-              b.className = "sec-owner-badge";
-              b.style.cssText = "display:inline-block;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin:3px 0 5px 0;";
-              b.textContent = t.startsWith("Планы ") ? ("👑 ДС: " + sName) : ("👑 Сектор: " + sName);
-              el.insertAdjacentElement("afterend", b);
-            }
-            break;
-          }
-        }
-      }
-
-      var adm = document.body.textContent.includes("Админ-панель");
-      if (adm && !document.getElementById("admBillBox")) {
-        var anchor = document.querySelector("button");
-        if (!anchor) return;
-        var cur = localStorage.getItem("mts_sector_code_v1") || "";
-        var opts = Object.keys(window.__ALL_URLS).map(function(k) {
-          return '<option value="' + k + '" ' + (k === cur ? 'selected' : '') + '>' + String(window.__ALL_NAMES[k] || k).replace(/</g, '&lt;') + ' (' + k + ')</option>';
-        }).join("");
-
-        var box = document.createElement("div");
-        box.id = "admBillBox";
-        box.style.cssText = "background:#111827;border:1px solid #e11d48;border-radius:16px;padding:14px;margin:12px;color:#fff;font-family:sans-serif;";
-        box.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:8px;">💳 Продление подписки</div>' +
-          '<select id="admSel" style="width:100%;background:#090c15;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px;">' + opts + '</select>' +
-          '<div id="subDaysInfo" style="font-size:13px;font-weight:600;padding:8px 10px;background:#090c15;border-radius:8px;margin-bottom:10px;color:#94a3b8;">⏳ Проверяем остаток дней...</div>' +
-          '<div style="display:flex;gap:8px;margin-bottom:8px;">' +
-          '<button id="b30" style="flex:1;background:#e11d48;color:#fff;border:none;border-radius:10px;padding:10px;font-weight:600;">+30 дней</button>' +
-          '<button id="b7" style="flex:1;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-weight:600;">+7 дней</button></div>' +
-          '<div id="bMsg" style="font-size:12px;color:#38bdf8;"></div>';
-
-        var hdr = Array.from(document.querySelectorAll("div")).find(function(d) { return d.textContent.trim().startsWith("Админ-панель") && d.children.length <= 3; });
-        if (hdr) hdr.insertAdjacentElement("afterend", box);
-
-        function checkDays() {
-          var c = document.getElementById("admSel").value;
-          var u = window.__ALL_URLS[c];
-          var info = document.getElementById("subDaysInfo");
-          info.style.color = "#94a3b8";
-          info.textContent = "⏳ Загрузка статуса подписки...";
-          fetch(u + "?action=getSub&adminPin=" + encodeURIComponent(sessionStorage.getItem("adm_session_pin") || "") + "")
-            .then(function(r) { return r.json(); })
-            .then(function(j) {
-              if (!j.ok) { info.textContent = "⚠️ Обновите скрипт таблицы (getSub)"; return; }
-              if (!j.subUntil) { info.style.color = "#38bdf8"; info.textContent = "♾️ Безлимитный доступ (дата не задана)"; return; }
-              var end = new Date(j.subUntil + "T00:00:00");
-              var now = new Date(); now.setHours(0, 0, 0, 0);
-              var diff = Math.round((end - now) / 86400000);
-              if (diff < 0) {
-                info.style.color = "#f87171";
-                info.textContent = "🔴 Истекла " + Math.abs(diff) + " дн. назад (была до " + j.subUntil + ")";
-              } else if (diff <= 3) {
-                info.style.color = "#facc15";
-                info.textContent = "🟡 Осталось " + diff + " дн. (до " + j.subUntil + ")";
-              } else {
-                info.style.color = "#4ade80";
-                info.textContent = "🟢 Осталось " + diff + " дн. (до " + j.subUntil + ")";
-              }
-            })
-            .catch(function() { info.textContent = "❌ Ошибка связи с таблицей"; });
-        }
-
-        document.getElementById("admSel").onchange = checkDays;
-        checkDays();
-
-        function ext(days) {
-          var d = new Date(); d.setDate(d.getDate() + days);
-          var dt = d.toISOString().slice(0, 10);
-          var c = document.getElementById("admSel").value;
-          var u = window.__ALL_URLS[c];
-          var msg = document.getElementById("bMsg");
-          msg.textContent = "⏳ Продлеваем до " + dt + "...";
-          fetch(u, { method: "POST", body: JSON.stringify({ action: "extendSub", adminPin: (sessionStorage.getItem("adm_session_pin") || ""), subUntil: dt }) })
-            .then(function(r) { return r.json(); })
-            .then(function(j) {
-              msg.textContent = j.ok ? "✅ Продлено до " + j.subUntil : "❌ " + j.error;
-              if (j.ok) checkDays();
-            })
-            .catch(function() { msg.textContent = "✅ Отправлено (до " + dt + ")"; });
-        }document.getElementById("b30").onclick = function() { ext(30); };
-        document.getElementById("b7").onclick = function() { ext(7); };
-      }
-    }, 700);
-  });
 })();
 </script>
 <script>
@@ -567,7 +337,7 @@ async function checkServerAuth(role, code, pin) {
     const res = await (await fetch(url + q, { redirect: 'follow' })).json();
     return Boolean(res && res.ok);
   } catch (e) {
-    alert('Ошибка соединения с сервером проверки пароля!');
+    await uiAlert('Ошибка соединения с сервером проверки пароля!');
     return false;
   }
 }
@@ -585,17 +355,17 @@ async function fetchServerPins() {
 }
 async function updateServerPin(authPin, target, newPin) {
   const url = getCloudUrl();
-  if (!url) { alert('Сначала укажите URL таблицы!'); return false; }
+  if (!url) { await uiAlert('Сначала укажите URL таблицы!'); return false; }
   try {
     const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'updatePin', authPin, target, newPin }) })).json();
     if (res && res.ok) return true;
-    alert(res.error || 'Ошибка обновления пароля');
+    await uiAlert(res.error || 'Ошибка обновления пароля');
     return false;
   } catch (e) { alert('Ошибка сети при смене пароля'); return false; }
 }
 async function syncPush(isAuto) {
   const url = getCloudUrl();
-  if (!url) { if (!isAuto) alert('Сначала укажите URL таблицы в Админ-панели!'); return; }
+  if (!url) { if (!isAuto) await uiAlert('Сначала укажите URL таблицы в Админ-панели!'); return; }
   setSyncMsg('⏳ Отправка...');
   try {
     const payload = dsMode ? { action: 'pushSector', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
@@ -610,12 +380,12 @@ async function importFromCloud() {
   setSyncMsg('⏳ Проверка таблицы...');
   try {
     const data = await (await fetch(url + '?action=pullSector', { redirect: 'follow' })).json();
-    if (!data || !data.ok || !Array.isArray(data.offices)) { alert('В таблице пока нет сохранённых точек.'); return; }
+    if (!data || !data.ok || !Array.isArray(data.offices)) { await uiAlert('В таблице пока нет сохранённых точек.'); return; }
     const existing = getSectorCodes();
     const fresh = data.offices.filter(r => { const c = String(r.name || '').trim().toUpperCase(); return c && !ADMIN_CODES.includes(c) && !existing.includes(c); });
-    if (!fresh.length) { alert('Все точки из таблицы уже добавлены на этом устройстве.'); setSyncMsg(''); return; }
+    if (!fresh.length) { await uiAlert('Все точки из таблицы уже добавлены на этом устройстве.'); setSyncMsg(''); return; }
     const names = fresh.map(r => String(r.name).trim().toUpperCase()).join(', ');
-    if (!confirm('Найдены новые точки в таблице:\n' + names + '\n\nДобавить их в Кабинет ДС?')) { setSyncMsg(''); return; }
+    if (!await uiConfirm('Найдены новые точки в таблице:\n' + names + '\n\nДобавить их в Кабинет ДС?', '📥 Импорт точек')) { setSyncMsg(''); return; }
     fresh.forEach(r => {
       const code = String(r.name).trim().toUpperCase();
       appState.offices.push(Object.assign(createOfficeData(code), { updatedAt: r.updatedAt || Date.now(), items: r.items || JSON.parse(JSON.stringify(DEFAULT_ITEMS)) }));
@@ -653,6 +423,30 @@ async function syncPull(isAuto) {
     } else setSyncMsg('⚠️ Нет данных в таблице', true);
   } catch (e) { setSyncMsg('❌ ' + e.message, true); }
 }
+
+const uiBg = el('div', 'ui-modal-bg'), uiCard = el('div', 'ui-modal-card'), uiTitle = el('div', 'ui-modal-title'), uiSub = el('div', 'ui-modal-sub'), uiInp = el('input', 'ui-modal-inp'), uiBtns = el('div', 'ui-modal-btns'), uiCan = el('button', 'ui-modal-btn ui-modal-can', 'Отмена'), uiOk = el('button', 'ui-modal-btn ui-modal-ok', 'ОК');
+uiBtns.append(uiCan, uiOk); uiCard.append(uiTitle, uiSub, uiInp, uiBtns); uiBg.appendChild(uiCard); document.body.appendChild(uiBg);
+
+function showUiDialog({ title = '', sub = '', input = false, defVal = '', isPass = false, showCancel = true, okText = 'ОК' }) {
+  return new Promise(resolve => {
+    uiTitle.textContent = title; uiSub.textContent = sub;
+    uiSub.style.display = sub ? 'block' : 'none';
+    uiInp.style.display = input ? 'block' : 'none';
+    uiCan.style.display = showCancel ? 'block' : 'none';
+    uiOk.textContent = okText; uiInp.type = isPass ? 'password' : 'text';
+    uiInp.inputMode = isPass ? 'numeric' : 'text'; uiInp.value = defVal;
+    uiBg.style.display = 'flex';
+    if (input) setTimeout(() => uiInp.focus(), 40);
+    const done = val => { uiBg.style.display = 'none'; uiOk.onclick = uiCan.onclick = uiInp.onkeydown = null; resolve(val); };
+    uiOk.onclick = () => done(input ? uiInp.value : true);
+    uiCan.onclick = () => done(input ? null : false);
+    uiInp.onkeydown = e => { if (e.key === 'Enter') done(uiInp.value); };
+  });
+}
+const uiAlert = (msg, title = 'Уведомление') => showUiDialog({ title, sub: String(msg || ''), showCancel: false });
+const uiConfirm = (msg, title = 'Подтверждение') => showUiDialog({ title, sub: String(msg || ''), showCancel: true, okText: 'Да' });
+const uiPrompt = (msg, defVal = '', isPass = false, title = 'Ввод данных') => showUiDialog({ title, sub: String(msg || ''), input: true, defVal, isPass });
+
 const snowWrap = el('div', snowOn ? 'snow-wrap' : 'snow-wrap off'); document.body.appendChild(snowWrap);
 for (let s = 0; s < 20; s++) {
   const fl = el('div', 'flake', '❄'); fl.style.left = Math.round(Math.random() * 98) + '%';
@@ -733,10 +527,10 @@ const syncStatus = el('div', 'sync-status', '');
 syncRow.append(btnPushCloud, btnPullCloud); footer.append(btnCopyReport, syncRow, syncStatus);
 root.append(kpiList, btnAddKpi, footer);
 async function openDsCabinet() {
-  const ent = prompt('Введите пароль для входа в Кабинет ДС:', '');
+  const ent = await uiPrompt('Введите PIN-код руководителя', '', true, '👑 Кабинет ДС');
   if (ent === null) return;
   const ok = await checkServerAuth('DS', '', ent.trim());
-  if (!ok) { alert('Неверный пароль ДС!'); return; }
+  if (!ok) { await uiAlert('Неверный пароль ДС!'); return; }
   sessionDsPin = ent.trim();
   dsMode = true; adminMode = false; editPlansMode = false; render();
   if (getCloudUrl()) syncPull(true);
@@ -745,15 +539,15 @@ async function openOfficeByCode(raw) {
   const code = String(raw || '').trim().toUpperCase();
   if (!code) { dsMode = false; adminMode = false; appState.activeId = ''; saveState(true); render(); return; }
   if (ADMIN_CODES.includes(code)) {
-    const ent = prompt('Введите пароль Админ:', '');
+    const ent = await uiPrompt('Введите мастер-пароль', '', true, '🛡️ Админ-панель');
     if (ent === null) return;
     const ok = await checkServerAuth('ADMIN', '', ent.trim());
-    if (!ok) { alert('Неверный пароль Админа!'); return; }
+    if (!ok) { await uiAlert('Неверный пароль Админа!'); return; }
     sessionAdminPin = ent.trim();
     adminMode = true; dsMode = false; appState.activeId = '';
     render(); fetchServerPins(); return;
   }
-  if (code === 'ДС' || code === 'DS') { alert('Используйте кнопку «👑 ДС»!'); return; }
+  if (code === 'ДС' || code === 'DS') { await uiAlert('Используйте кнопку «👑 ДС»!'); return; }
 
   let found = appState.offices.find(o => o.name === code);
   if (!found && getCloudUrl()) {
@@ -765,14 +559,14 @@ async function openOfficeByCode(raw) {
       }
     } catch (e) {}
   }
-  if (!found) { alert('Точка «' + code + '» не найдена! Создайте её в Кабинете ДС.'); return; }
+  if (!found) { await uiAlert('Точка «' + code + '» не найдена! Создайте её в Кабинете ДС.'); return; }
 
   let authOk = await checkServerAuth('OFFICE', code, '');
   if (!authOk) {
-    const ent = prompt('Введите пароль точки ' + code + ':', '');
+    const ent = await uiPrompt('Введите пароль точки (или нажмите ОК, если без пароля)', '', true, '🏪 Точка ' + code);
     if (ent === null) return;
     authOk = await checkServerAuth('OFFICE', code, ent.trim());
-    if (!authOk) { alert('Неверный пароль точки!'); return; }
+    if (!authOk) { await uiAlert('Неверный пароль точки!'); return; }
   }
   dsMode = false; adminMode = false; appState.activeId = found.id; saveState(true); render();
   if (getCloudUrl()) syncPull(true);
@@ -812,11 +606,11 @@ function render() {
     const admCard = el('div', 'kpi-card'); admCard.style.borderLeftColor = '#38bdf8';
     const url = getCloudUrl();
     const btnUrl = el('button', 'btn-primary', url ? '☁️ Изменить URL таблицы' : '☁️ Указать URL таблицы');
-    btnUrl.onclick = () => { const u = prompt('URL Google Apps Script:', url); if (u !== null) { localStorage.setItem(CLOUD_URL_KEY, u.trim()); render(); fetchServerPins(); } };
+    btnUrl.onclick = async () => { const u = await uiPrompt('Вставьте URL скрипта (/exec):', url, false, '☁️ Ссылка на таблицу'); if (u !== null) { localStorage.setItem(CLOUD_URL_KEY, u.trim()); render(); fetchServerPins(); } };
     const btnAdmPin = el('button', 'btn-secondary', '🔑 Сменить пароль Админа');
-    btnAdmPin.onclick = async () => { const np = prompt('Новый пароль Админа:', ''); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'ADMIN_PIN', np.trim())) { sessionAdminPin = np.trim(); alert('Пароль Админа обновлён в таблице!'); } };
+    btnAdmPin.onclick = async () => { const np = await uiPrompt('Новый мастер-пароль:', '', true, '🔑 Пароль Админа'); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'ADMIN_PIN', np.trim())) { sessionAdminPin = np.trim(); await uiAlert('Пароль Админа обновлён в таблице!'); } };
     const btnDefPin = el('button', 'btn-secondary', `🔐 Общий пароль точек (сейчас: ${serverDefaultPin})`);
-    btnDefPin.onclick = async () => { const np = prompt('Новый общий пароль (или __NO_PASS__ для входа без пароля):', serverDefaultPin); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'DEFAULT_OFFICE_PIN', np.trim())) fetchServerPins(); };
+    btnDefPin.onclick = async () => { const np = await uiPrompt('Новый общий пароль (или __NO_PASS__):', serverDefaultPin, false, '🔐 Общий пароль ТТ'); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'DEFAULT_OFFICE_PIN', np.trim())) fetchServerPins(); };
     admCard.append(el('div', 'mini-stat', url ? '✅ Таблица подключена' : '⚠️ URL не задан'), btnUrl, btnAdmPin, btnDefPin);
     kpiList.appendChild(admCard);
 
@@ -830,9 +624,9 @@ function render() {
       const row = el('div', 'day-row');
       row.append(el('span', 'cat-dot cat-bank', tt), el('span', 'mini-stat', lblPin));
       const bEd = el('button', 'btn btn-day', '✏️');
-      bEd.onclick = async () => { const np = prompt('Новый пароль для ' + tt + ':', ''); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'PIN_' + tt, np.trim())) fetchServerPins(); };
+      bEd.onclick = async () => { const np = await uiPrompt('Новый PIN для точки ' + tt + ':', '', true, '🔑 Пароль ' + tt); if (np && np.trim() && await updateServerPin(sessionAdminPin, 'PIN_' + tt, np.trim())) fetchServerPins(); };
       const bDl = el('button', 'btn btn-minus', '🗑️');
-      bDl.onclick = async () => { if (confirm('Разрешить вход без пароля для ' + tt + '?') && await updateServerPin(sessionAdminPin, 'PIN_' + tt, NO_PASS)) fetchServerPins(); };
+      bDl.onclick = async () => { if (await uiConfirm('Разрешить вход без пароля для ' + tt + '?', '🔓 Сброс пароля') && await updateServerPin(sessionAdminPin, 'PIN_' + tt, NO_PASS)) fetchServerPins(); };
       const grp = el('div', 'btn-group'); grp.append(bEd, bDl); row.appendChild(grp); pBox.appendChild(row);
     });
     kpiList.appendChild(pBox); return;
@@ -850,12 +644,12 @@ function render() {
       kpiList.appendChild(el('div', 'ds-sec-title', '➕ Добавление новой точки'));
       const addBox = el('div', 'kpi-card'); addBox.style.borderLeftColor = '#38bdf8';
       const addBtn = el('button', 'btn-primary', '➕ Создать новую точку (ТТ)');
-      addBtn.onclick = () => {
-        const raw = prompt('Введите код новой торговой точки (например, A111):', '');
+      addBtn.onclick = async () => {
+        const raw = await uiPrompt('Введите код новой точки (например, A111):', '', false, '🏪 Новая точка');
         if (!raw || !raw.trim()) return;
         const code = raw.trim().toUpperCase();
-        if (ADMIN_CODES.includes(code) || code === 'ДС' || code === 'DS') { alert('Недопустимый код!'); return; }
-        if (appState.offices.some(o => o.name === code)) { alert('Точка ' + code + ' уже существует!'); return; }
+        if (ADMIN_CODES.includes(code) || code === 'ДС' || code === 'DS') { await uiAlert('Недопустимый код!'); return; }
+        if (appState.offices.some(o => o.name === code)) { await uiAlert('Точка ' + code + ' уже существует!'); return; }
         appState.offices.push(createOfficeData(code)); saveState(); render();
       };
       const impBtn = el('button', 'btn-secondary btn-cloud-down', '📥 Импортировать точки из таблицы');
@@ -869,15 +663,15 @@ function render() {
         offices.forEach(o => {
           const r = el('div', 'day-row'); r.append(el('span', 'kpi-name', '🏪 ' + o.name));
           const del = el('button', 'btn btn-minus', '🗑️ Удалить'); del.style.color = '#ff5c67';
-          del.onclick = () => { const chk = prompt('Для удаления точки ' + o.name + ' введите её код:', ''); if (chk && chk.trim().toUpperCase() === o.name) { appState.offices = appState.offices.filter(x => x.id !== o.id); saveState(); render(); } };
+          del.onclick = async () => { const chk = await uiPrompt('Для удаления точки ' + o.name + ' введите её код:', '', false, '🗑️ Удаление точки'); if (chk && chk.trim().toUpperCase() === o.name) { appState.offices = appState.offices.filter(x => x.id !== o.id); saveState(); render(); } };
           r.appendChild(del); kpiList.appendChild(r);
         });
         kpiList.appendChild(el('div', 'ds-sec-title', '📅 Закрытие периода'));
         const nmCard = el('div', 'kpi-card'); nmCard.style.borderLeftColor = '#f59e0b';
         const nmBtn = el('button', 'btn-secondary', '🔄 Новый месяц (обнулить факт, оставить планы)');
-        nmBtn.onclick = () => {
-          const chk = prompt('Все факты за месяц и день по сектору обнулятся, а планы останутся.\nВведите слово СБРОС для подтверждения:', '');
-          if (chk && chk.trim().toUpperCase() === 'СБРОС') { offices.forEach(o => (o.items || []).forEach(i => { i.fact = 0; i.dayFact = 0; })); saveState(); render(); alert('Факты обнулены! С началом нового месяца!'); }
+        nmBtn.onclick = async () => {
+          const chk = await uiPrompt('Факты за месяц и день обнулятся, планы останутся.\nВведите слово СБРОС:', '', false, '🔄 Закрытие месяца');
+          if (chk && chk.trim().toUpperCase() === 'СБРОС') { offices.forEach(o => (o.items || []).forEach(i => { i.fact = 0; i.dayFact = 0; })); saveState(); render(); await uiAlert('Факты обнулены! С началом нового месяца!'); }
         };
         nmCard.appendChild(nmBtn); kpiList.appendChild(nmCard);
       }
@@ -971,7 +765,7 @@ function render() {
     const hr = el('div', 'head-right'); hr.append(el('span', 'mini-stat', fmt(daily) + '/дн • ' + fmt(item.fact) + '/' + fmt(item.plan)), el('span', 'pct-pill ' + (pct >= normPct ? 'status-ok' : 'status-bad'), pct.toFixed(0) + '%'));
     if (editPlansMode) {
       const db = el('button', 'btn btn-minus', '🗑️');
-      db.onclick = () => { if (confirm('Удалить «' + item.name + '»?')) { st.items = st.items.filter(x => x.id !== item.id); saveState(); render(); } };
+      db.onclick = async () => { if (await uiConfirm('Удалить показатель «' + item.name + '»?', '⚠️ Удаление')) { st.items = st.items.filter(x => x.id !== item.id); saveState(); render(); } };
       hr.appendChild(db);
     }
     hd.append(nw, hr); card.appendChild(hd);
@@ -999,9 +793,11 @@ function render() {
 
   if (currentCat === 'DAY') {
     const rst = el('button', 'btn-secondary', '🔄 Сбросить смену');
-    rst.onclick = () => { if (confirm('Обнулить продажи за день?')) { st.items.forEach(x => x.dayFact = 0); saveState(); render(); } };
+    rst.onclick = async () => { if (await uiConfirm('Обнулить продажи за текущий день?', '🔄 Сброс смены')) { st.items.forEach(x => x.dayFact = 0); saveState(); render(); } };
     kpiList.appendChild(rst);
   }
+  if (typeof window.onAppRender === 'function') window.onAppRender({ dsMode, adminMode, st, headerTitle, lockCard, kpiList });
+
 }
 
 const undoBtn = el('button', 'undo-btn', '↩️ Отменить'); document.body.appendChild(undoBtn);
@@ -1019,15 +815,16 @@ btnDsQuick.onclick = () => { if (dsMode) { dsMode = false; render(); } else open
 btnLock.onclick = () => { dsMode = false; adminMode = false; sessionAdminPin = ''; sessionDsPin = ''; appState.activeId = ''; saveState(true); render(); };
 btnEditPlans.onclick = () => { editPlansMode = !editPlansMode; render(); };
 btnCollapseAll.onclick = () => { const st = getActiveOffice(); collapsedIds = st.items.some(i => !collapsedIds.includes(i.id)) ? st.items.map(i => i.id) : []; localStorage.setItem('mts_collapsed_v1', JSON.stringify(collapsedIds)); render(); };
-btnChangePin.onclick = async () => { const np = prompt('Новый пароль ДС:', ''); if (np && np.trim() && await updateServerPin(sessionDsPin, 'DS_PIN', np.trim())) { sessionDsPin = np.trim(); alert('Пароль ДС обновлён в таблице!'); } };
-btnAddKpi.onclick = () => {
-  const n = prompt('Название нового плана:', ''); if (!n || !n.trim()) return;
-  const c = prompt('Категория (МТС, МП, Банк):', 'МТС');
-  const p = Math.max(1, Number(prompt('План на месяц:', '10')) || 10);
+btnChangePin.onclick = async () => { const np = await uiPrompt('Новый PIN для Кабинета ДС:', '', true, '🔑 Пароль ДС'); if (np && np.trim() && await updateServerPin(sessionDsPin, 'DS_PIN', np.trim())) { sessionDsPin = np.trim(); await uiAlert('Пароль ДС обновлён в таблице!'); } };
+btnAddKpi.onclick = async () => {
+  const n = await uiPrompt('Название показателя:', '', false, '📊 Новый показатель'); if (!n || !n.trim()) return;
+  const c = await uiPrompt('Категория (МТС, МП, Банк):', 'МТС', false, '📂 Категория'); if (c === null) return;
+  const pRaw = await uiPrompt('План на месяц (число):', '10', false, '🎯 План'); if (pRaw === null) return;
+  const p = Math.max(1, Number(pRaw) || 10);
   getActiveOffice().items.push({ id: Date.now(), cat: /^мп$/i.test(c) ? 'МП' : /^банк$/i.test(c) ? 'Банк' : 'МТС', name: n.trim(), plan: p, fact: 0, dayFact: 0, step: p >= 1000 ? 500 : 1 });
   saveState(); render();
 };
-btnPushCloud.onclick = () => syncPush(false);
+btnPushCloud.onclick = async () => { if (dsMode && !await uiConfirm('Выгрузить данные всех точек сектора в таблицу?', '☁️ Выгрузка сектора')) return; syncPush(false); };
 btnPullCloud.onclick = () => syncPull(false);
 btnCopyReport.onclick = () => {
   const st = getActiveOffice(); const c = getCalendarInfo();

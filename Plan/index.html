@@ -158,244 +158,40 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
 
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
+  window.__ALL_SUBS = {"gorbunov": "2027-01-31", "chernov": "2027-01-31", "tegenceva": "2027-01-31"};
   (function(){
-  function showLockScreen(msg) {
-    document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff;font-family:sans-serif;text-align:center;"><div style="background:#161b29;border:1px solid #e11d48;border-radius:20px;padding:28px 20px;max-width:340px;"><div style="font-size:36px;margin-bottom:10px;">⛔</div><div style="font-size:18px;font-weight:700;margin-bottom:8px;">Доступ приостановлен</div><div style="font-size:13px;color:#94a3b8;line-height:1.5;">' + String(msg || "Срок действия подписки истёк.").replace(/</g, "&lt;") + '</div></div></div>';
-  }
-  if (localStorage.getItem("sub_blocked") === "1") {
-    document.addEventListener("DOMContentLoaded", function() { showLockScreen("Доступ заблокирован: срок действия подписки истёк."); });
-  }
-  var origFetch = window.fetch;
-  window.fetch = function() {
-    return origFetch.apply(this, arguments).then(function(res) {
-      var clone = res.clone();
-      clone.json().then(function(data) {
-        if (data && data.expired === true) {
-          localStorage.setItem("sub_blocked", "1"); localStorage.removeItem("mts_plans_dynamic_v4"); showLockScreen(data.error);
-        } else if (data && data.ok === true && localStorage.getItem("sub_blocked") === "1") {
-          localStorage.removeItem("sub_blocked");
-        }
-      }).catch(function(){});
-      return res;
+  setInterval(function() {
+    var dsVisible = Array.from(document.querySelectorAll("div, h1, h2, span")).find(function(el) {
+      return el.children.length === 0 && (el.textContent || "").trim() === "Кабинет ДС" && el.offsetParent !== null;
     });
-  };
-  document.addEventListener("click", function(e) {
-    var btn = e.target.closest("button") || e.target;
-    if ((btn.textContent || "").trim().includes("Скопировать отчёт")) {
-      var dsHeader = Array.from(document.querySelectorAll("div, h1, h2, span")).find(function(el) {
-        return el.children.length === 0 && (el.textContent || "").trim() === "Кабинет ДС" && el.offsetParent !== null;
-      });
-      if (dsHeader) {
-        e.stopImmediatePropagation(); e.preventDefault();
-        try {
-          var raw = JSON.parse(localStorage.getItem("mts_plans_dynamic_v4") || "{}");
-          var offs = raw.offices || [];
-          var secCode = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
-          var secName = (window.__ALL_NAMES && window.__ALL_NAMES[secCode]) || "Сектор";
-          var lines = ["📊 Сводка сектора (" + secName + "):"];
-          offs.forEach(function(o) {
-            var p = 0, f = 0, d = 0;
-            (o.items || []).forEach(function(it) { p += Number(it.plan||0); f += Number(it.fact||0); d += Number(it.dayFact||it.day||0); });
-            lines.push("• " + o.name + ": день " + d + " | мес " + f + "/" + p + " (" + (p > 0 ? Math.round((f / p) * 100) : 0) + "%)");
-          });
-          if (navigator.clipboard) navigator.clipboard.writeText(lines.join("\n"));
-          alert("Сводный отчёт по сектору скопирован!");
-        } catch (err) { alert("Откройте конкретную точку для сменного отчёта."); }
-      }
+    if (dsVisible && !document.getElementById("dsSubBadge")) {
+      var sc = (localStorage.getItem("mts_sector_code_v1") || "").toLowerCase();
+      var subs = window.__ALL_SUBS || {};
+      var subUntil = subs[sc];
+      if (!subUntil) return;
+
+      var end = new Date(subUntil + "T00:00:00");
+      var now = new Date(); now.setHours(0, 0, 0, 0);
+      var diff = Math.round((end - now) / 86400000);
+
+      var color = "#4ade80", text = "🟢 Подписка активна: " + diff + " дн. (до " + subUntil + ")";
+      if (diff < 0) { color = "#f87171"; text = "🔴 Подписка истекла " + Math.abs(diff) + " дн. назад (до " + subUntil + ")"; }
+      else if (diff === 0) { color = "#facc15"; text = "🟡 Последний день подписки! (до " + subUntil + ")"; }
+      else if (diff <= 3) { color = "#facc15"; text = "🟡 Осталось " + diff + " дн. (до " + subUntil + ")"; }
+
+      var badge = document.createElement("div");
+      badge.id = "dsSubBadge";
+      badge.style.cssText = "background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:12px;font-weight:700;text-align:center;color:" + color + ";";
+      badge.textContent = text;
+
+      var parentBox = dsVisible.parentElement;
+      if (parentBox) parentBox.insertAdjacentElement("afterend", badge);
     }
-  }, true);
-  document.addEventListener("DOMContentLoaded", function() {
-    var st = document.createElement("style");
-    st.textContent = "#uDlgBg{position:fixed;inset:0;background:rgba(6,9,19,.86);backdrop-filter:blur(6px);z-index:9999998;display:none;align-items:center;justify-content:center;padding:20px;font-family:sans-serif}#uDlgCard{background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:22px;width:100%;max-width:330px;color:#fff}#uDlgTitle{font-size:16px;font-weight:700;margin-bottom:12px}#uDlgFields{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}.u-inp{width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:11px 12px;color:#fff;font-size:14px;outline:none}#uDlgBtns{display:flex;gap:10px}.uBtn{flex:1;padding:12px;border-radius:12px;border:none;font-weight:600;font-size:14px;cursor:pointer}#uCan{background:#1e293b;color:#cbd5e1}#uOk{background:#e11d48;color:#fff}";
-    document.head.appendChild(st);
-    var bg = document.createElement("div"); bg.id = "uDlgBg";
-    bg.innerHTML = '<div id="uDlgCard"><div id="uDlgTitle"></div><div id="uDlgFields"></div><div id="uDlgBtns"><button id="uCan" class="uBtn">Отмена</button><button id="uOk" class="uBtn">Готово</button></div></div>';
-    document.body.appendChild(bg);
-    var titleEl = document.getElementById("uDlgTitle"), fieldsEl = document.getElementById("uDlgFields");
-    var activeBtn = null, bypassNative = false, answerQueue = [], isConfirmMode = false;
-    var basePrompt = window.prompt, baseConfirm = window.confirm;
-    window.prompt = function() {
-      if (bypassNative && answerQueue.length > 0) { var v = answerQueue.shift(); if (!answerQueue.length) bypassNative = false; return v; }
-      return basePrompt.apply(window, arguments);
-    };
-    window.confirm = function() { if (bypassNative) { bypassNative = false; return true; } return baseConfirm.apply(window, arguments); };
-    function openUniversalDialog(btn, title, specs, conf) {
-      activeBtn = btn; isConfirmMode = !!conf; titleEl.textContent = title; fieldsEl.innerHTML = "";
-      (specs || []).forEach(function(s) {
-        var i = document.createElement("input"); i.className = "u-inp"; i.type = s.type || "text"; i.placeholder = s.ph || ""; i.value = s.def || ""; fieldsEl.appendChild(i);
-      });
-      bg.style.display = "flex"; var f = fieldsEl.querySelector("input"); if (f) setTimeout(function() { f.focus(); }, 50);
-    }
-    document.getElementById("uCan").onclick = function() { bg.style.display = "none"; activeBtn = null; };
-    document.getElementById("uOk").onclick = function() {
-      if (!activeBtn) return;
-      var inps = Array.from(fieldsEl.querySelectorAll("input"));
-      if (!isConfirmMode) { var vals = inps.map(function(i) { return i.value.trim(); }); if (vals.some(function(v) { return !v; })) return; answerQueue = vals; }
-      var t = activeBtn; bg.style.display = "none"; activeBtn = null; bypassNative = true; t.click();
-    };
-    document.addEventListener("click", function(e) {
-      if (bypassNative || e.target.closest("#uDlgBg") || e.target.closest("#mBg")) return;
-      var btn = e.target.closest("button") || e.target; var t = (btn.textContent || "").trim();
-      if (btn.children.length > 2) return;
-      if (t.includes("Создать новую точку") || t.includes("Добавить точку")) { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "🏪 Новая точка", [{ ph: "Код точки (I782)" }]); }
-      else if (t.includes("Добавить новый план") || t.includes("Добавить показатель")) { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "📊 Новый KPI", [{ ph: "Название" }, { ph: "Категория", def: "Основные" }, { ph: "План на месяц", type: "number" }]); }
-      else if (t.includes("Новый месяц")) { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "🔄 Закрытие месяца", [{ ph: "Введите слово СБРОС" }]); }
-else if (t === "🗑️ Удалить" || t === "🗑 Удалить") { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "🗑️ Удаление точки", [{ ph: "Введите код точки" }]); }
-      else if (t === "🗑️" || t === "🗑") { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "⚠️ Удалить элемент?", [], true); }
-      else if (t.includes("Пароль ДС") || t.includes("Сменить пароль Админа") || t.includes("Общий пароль точек") || t === "✏️") { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "🔐 Новый PIN-код", [{ ph: "Введите пароль / PIN" }]); }
-      else if (t.includes("URL таблицы")) { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "☁️ Ссылка на таблицу", [{ ph: "Вставьте URL (/exec)" }]); }
-      else if (t.includes("Сбросить смену") || t.includes("Сбросить день") || t.includes("Импортировать точки")) { e.stopImmediatePropagation(); e.preventDefault(); openUniversalDialog(btn, "🔄 Обнулить день?", [], true); }
-    }, true);
-  });
+  }, 500);
 })();
 
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};
   window.__DR_LIST = {"dr_sidorkin": {"name": "Регион Сидоркина"}, "dr_2": {"name": "Регион 2 (Чернов и др.)"}};
-  function esc(s){return String(s||"").replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]});}
-(function(){
-  function getParam() {
-    var p = "";
-    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
-      p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
-    }
-    if (!p) {
-      var up = new URLSearchParams(window.location.search);
-      p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase();
-    }
-    if (p === "dr") p = "dr_sidorkin";
-    return p;
-  }
-
-  function renderDRDashboard(regCode, regInfo) {
-    document.body.innerHTML = '<div style="min-height:100vh;background:#090c15;color:#f8fafc;font-family:sans-serif;padding:16px;box-sizing:border-box;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
-      '<div><div style="font-size:11px;color:#fda4af;font-weight:700;text-transform:uppercase;">🌐 Директор региона</div>' +
-      '<div style="font-size:20px;font-weight:800;">' + esc(regInfo.name) + '</div></div>' +
-      '<button id="drRefreshBtn" style="background:#e11d48;color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;">🔄 Обновить</button></div>' +
-      '<div id="drTotalCard" style="background:#161b29;border:1px solid rgba(225,29,72,0.4);border-radius:18px;padding:16px;margin-bottom:16px;">Загрузка...</div>' +
-      '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">📦 Сводка по KPI региона</div>' +
-      '<div id="drKpiGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px;"></div>' +
-      '<div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#cbd5e1;">📊 Рейтинг секторов (от отстающих к лидерам)</div>' +
-      '<div id="drSectorsList" style="display:flex;flex-direction:column;gap:12px;"></div></div>';
-
-    async function loadAllSectors() {
-      var totalCard = document.getElementById("drTotalCard");
-      var kpiGrid = document.getElementById("drKpiGrid");
-      var listEl = document.getElementById("drSectorsList");
-      var urls = window.__ALL_URLS || {};
-      var names = window.__ALL_NAMES || {};
-      var secRegions = window.__ALL_REGIONS_MAP || {};
-      var keys = Object.keys(urls).filter(function(c) { return (secRegions[c] || "dr_sidorkin") === regCode; });
-
-      totalCard.innerHTML = '<div style="font-size:13px;color:#38bdf8;">⏳ Опрашиваем ' + keys.length + ' сектора(ов)...</div>';
-      kpiGrid.innerHTML = ""; listEl.innerHTML = "";
-
-      var results = await Promise.all(keys.map(async function(code) {
-        try {
-          var res = await fetch(urls[code] + "?action=pullSector");
-          var json = await res.json();
-          return { code: code, name: names[code] || code, offices: (json && json.ok && Array.isArray(json.offices)) ? json.offices : [] };
-        } catch (e) { return { code: code, name: names[code] || code, offices: [] }; }
-      }));
-
-      var regPlan = 0, regFact = 0, regDay = 0, regOffices = 0, kpiMap = {}, sectorStats = [];
-      results.forEach(function(sec) {
-        var sPlan = 0, sFact = 0, sDay = 0, officeDetails = [];
-        sec.offices.forEach(function(off) {
-          var oPlan = 0, oFact = 0, oDay = 0;
-          if (Array.isArray(off.items)) {
-            off.items.forEach(function(it) {
-              var p = Number(it.plan || 0), f = Number(it.fact || 0), d = Number(it.dayFact || it.day || 0);
-              oPlan += p; oFact += f; oDay += d;
-              var kName = String(it.name || "KPI").trim();
-              if (!kpiMap[kName]) kpiMap[kName] = { plan: 0, fact: 0, day: 0 };
-              kpiMap[kName].plan += p; kpiMap[kName].fact += f; kpiMap[kName].day += d;
-            });
-          }
-          sPlan += oPlan; sFact += oFact; sDay += oDay;
-          officeDetails.push({ name: off.name || "ТТ", pct: oPlan > 0 ? Math.round((oFact / oPlan) * 100) : 0, day: oDay });
-        });regPlan += sPlan; regFact += sFact; regDay += sDay; regOffices += sec.offices.length;
-        officeDetails.sort(function(a, b) { return a.pct - b.pct; });
-        sectorStats.push({ name: sec.name, count: sec.offices.length, plan: sPlan, fact: sFact, day: sDay, pct: sPlan > 0 ? Math.round((sFact / sPlan) * 100) : 0, offices: officeDetails });
-      });
-      sectorStats.sort(function(a, b) { return a.pct - b.pct; });
-      var regPct = regPlan > 0 ? Math.round((regFact / regPlan) * 100) : 0;
-
-      totalCard.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;">' +
-        '<div><div style="font-size:12px;color:#94a3b8;">Выполнение плана региона</div><div style="font-size:28px;font-weight:800;color:#4ade80;">' + regPct + '%</div></div>' +
-        '<div style="text-align:right;font-size:12px;"><div>Точек: <b>' + regOffices + '</b></div><div>День: <b style="color:#38bdf8;">' + regDay + '</b></div></div></div>' +
-        '<div style="font-size:12px;color:#94a3b8;">Факт: <b style="color:#fff;">' + regFact + '</b> / План: <b style="color:#fff;">' + regPlan + '</b></div>';
-
-      Object.keys(kpiMap).forEach(function(kName) {
-        var k = kpiMap[kName], kPct = k.plan > 0 ? Math.round((k.fact / k.plan) * 100) : 0;
-        var box = document.createElement("div");
-        box.style.cssText = "background:#141927;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px;";
-        box.innerHTML = '<div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">' + esc(kName) + '</div>' +
-          '<div style="display:flex;justify-content:space-between;"><b style="font-size:16px;color:#fff;">' + kPct + '%</b><span style="font-size:11px;color:#38bdf8;">+' + k.day + ' дн</span></div>' +
-          '<div style="font-size:11px;color:#94a3b8;">' + k.fact + ' / ' + k.plan + '</div>';
-        kpiGrid.appendChild(box);
-      });
-
-      sectorStats.forEach(function(st) {
-        var barColor = st.pct >= 90 ? "#4ade80" : (st.pct >= 70 ? "#facc15" : "#e11d48");
-        var top3 = st.offices.slice(0, 3).map(function(o) {
-          return '<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);"><span>🏪 ' + esc(o.name) + '</span><span>День: <b>' + o.day + '</b> | Мес: <b>' + o.pct + '%</b></span></div>';
-        }).join("");
-        var card = document.createElement("div");
-        card.style.cssText = "background:#141927;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:14px;";
-        card.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;">👑 ' + esc(st.name) + ' (' + st.count + ' ТТ)</b><b style="font-size:16px;color:' + barColor + ';">' + st.pct + '%</b></div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:8px;"><span>День: <b style="color:#38bdf8;">' + st.day + '</b></span><span>Мес: <b style="color:#fff;">' + st.fact + '</b> / ' + st.plan + '</span></div>' +
-          (top3 ? '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Топ-3 отстающих ТТ:</div>' + top3 : '');
-        listEl.appendChild(card);
-      });
-    }
-    document.getElementById("drRefreshBtn").onclick = loadAllSectors;
-    loadAllSectors();
-  }
-
-  function checkDRLaunch() {
-    var code = getParam();
-    var allDR = window.__DR_LIST || {};
-    if (!code || !allDR[code]) return;
-    var regInfo = allDR[code];
-
-    if (sessionStorage.getItem("dr_auth_" + code) === "1") { renderDRDashboard(code, regInfo); return; }
-    if (document.getElementById("drAuthBg")) return;
-
-    var bg = document.createElement("div");
-    bg.id = "drAuthBg";
-    bg.style.cssText = "position:fixed;inset:0;background:#090c15;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:20px;font-family:sans-serif;";
-    bg.innerHTML = '<div style="background:#161b29;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;width:100%;max-width:330px;color:#fff;text-align:center;">' +
-      '<div style="font-size:24px;margin-bottom:6px;">🌐</div><div style="font-size:18px;font-weight:700;">' + esc(regInfo.name) + '</div>' +
-      '<div style="font-size:12px;color:#94a3b8;margin-top:4px;">Серверная авторизация ДР</div>' +'<input id="drPinInp" type="password" inputmode="numeric" placeholder="••••" style="width:100%;box-sizing:border-box;background:#090c15;border:1px solid #334155;border-radius:12px;padding:14px;color:#fff;font-size:20px;letter-spacing:4px;text-align:center;margin:16px 0;" />' +
-      '<button id="drAuthBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:15px;">Войти в регион</button>' +
-      '<div id="drAuthErr" style="color:#f87171;font-size:12px;margin-top:10px;"></div></div>';
-    document.body.appendChild(bg);
-
-    document.getElementById("drAuthBtn").onclick = async function() {
-      var val = document.getElementById("drPinInp").value.trim();
-      var errEl = document.getElementById("drAuthErr");
-      var btn = document.getElementById("drAuthBtn");
-      if (!val) return;
-      var urls = window.__ALL_URLS || {};
-      var secRegions = window.__ALL_REGIONS_MAP || {};
-      var regKeys = Object.keys(urls).filter(function(c) { return (secRegions[c] || "dr_sidorkin") === code; });
-      if (!regKeys.length) { errEl.textContent = "❌ В регионе нет ни одного сектора"; return; }
-
-      btn.disabled = true; btn.textContent = "⏳ Проверка..."; errEl.textContent = "";
-      try {
-        var r = await fetch(urls[regKeys[0]] + "?action=auth&role=DR&pin=" + encodeURIComponent(val));
-        var j = await r.json();
-        if (j && j.ok) { sessionStorage.setItem("dr_auth_" + code, "1"); bg.remove(); renderDRDashboard(code, regInfo); }
-        else { errEl.textContent = "❌ Неверный PIN-код директора"; }
-      } catch (e) { errEl.textContent = "❌ Ошибка связи с сервером"; }
-      finally { btn.disabled = false; btn.textContent = "Войти в регион"; }
-    };
-  }
-  document.addEventListener("DOMContentLoaded", checkDRLaunch);
-  setTimeout(checkDRLaunch, 350);
-})();
-
 
   
   document.addEventListener("DOMContentLoaded", function() {

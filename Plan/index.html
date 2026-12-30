@@ -277,18 +277,23 @@ function getCloudUrl() { return (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_
 function setSyncMsg(txt, err) { syncStatus.textContent = txt; syncStatus.style.color = err ? '#ff4d5a' : 'var(--muted)'; }
 async function checkServerAuth(role, code, pin) {
   const url = getCloudUrl();
-  if (!url) {
-    if (role === 'ADMIN') return pin === '__SERVER_ONLY__';
-    if (role === 'DS') return pin === '__SERVER_ONLY__';
-    return true;
-  }
+  if (!url) return false;
   try {
-    const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'auth', role: role, office: code || '', pin: pin || '' }) })).json();
-    if (res && !res.ok && res.error) window.__LAST_AUTH_ERR = res.error;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "auth", role: role, office: code || "", pin: pin || "" })
+    });
+    const txt = await resp.text();
+    let res = null;
+    try { res = JSON.parse(txt); } catch (pe) {
+      window.__LAST_AUTH_ERR = "Ответ не JSON (" + resp.status + "): " + txt.slice(0, 120);
+      return false;
+    }
     if (res && !res.ok) window.__LAST_AUTH_ERR = res.error || JSON.stringify(res);
     return Boolean(res && res.ok);
   } catch (e) {
-    await uiAlert('Ошибка соединения с сервером проверки пароля!');
+    window.__LAST_AUTH_ERR = "Сбой сети: " + (e && e.message ? e.message : String(e));
     return false;
   }
 }

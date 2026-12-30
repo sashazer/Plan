@@ -1,0 +1,6 @@
+sectors.json
+regions.json
+dr_config.json
+_archive_patches/
+*.bak
+__pycache__/

@@ -179,10 +179,10 @@
     if (isNaN(end.getTime())) return null;
     return Math.ceil((end.getTime() - Date.now()) / 86400000);
   }
-  function renderBadge(el, iso) {
+  function paintBadge(el, iso) {
     var d = calcDaysLeft(iso);
     if (d === null) {
-      el.style.cssText = "margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#1e293b;border:1px solid #334155;color:#94a3b8;font-size:13px;font-weight:600;";
+      el.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:#1e293b;border:1px solid #334155;color:#94a3b8;font-size:13px;font-weight:700;text-align:center;";
       el.textContent = "⏳ Подписка: без ограничения срока";
       return;
     }
@@ -190,42 +190,61 @@
     var bg = d <= 0 ? "#450a0a" : (ok ? "#052e16" : "#422006");
     var brd = d <= 0 ? "#ef4444" : (ok ? "#22c55e" : "#f59e0b");
     var clr = d <= 0 ? "#fca5a5" : (ok ? "#86efac" : "#fde047");
-    el.style.cssText = "margin-bottom:10px;padding:10px 12px;border-radius:12px;background:" + bg + ";border:1px solid " + brd + ";color:" + clr + ";font-size:13px;font-weight:700;";
+    el.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:" + bg + ";border:1px solid " + brd + ";color:" + clr + ";font-size:13px;font-weight:700;text-align:center;";
     el.textContent = d <= 0
       ? ("⛔ Подписка истекла (" + fmtDateRu(iso) + ")")
       : ("✅ Подписка до " + fmtDateRu(iso) + " (осталось " + d + " дн.)");
   }
 
-  var prevRender = window.onAppRender;
-  window.onAppRender = function(ctx) {
-    if (prevRender) prevRender(ctx);
+  var lastFetchTs = 0;
+  function ensureWidgets() {
+    var bodyTxt = document.body ? document.body.innerText : "";
+    var isDs = bodyTxt.indexOf("Кабинет ДС") !== -1;
+    var isAdm = bodyTxt.indexOf("Админ-панель") !== -1;
     var old = document.getElementById("liveSubBanner");
-    if (old) old.remove();
-    if (!ctx || (!ctx.dsMode && !ctx.adminMode)) return;
-
-    var anchor = ctx.kpiList || document.getElementById("adminSection") || document.querySelector(".card");
-    if (!anchor) return;
-
-    var box = document.createElement("div");
-    box.id = "liveSubBanner";
-    box.style.cssText = "margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#1e293b;color:#94a3b8;font-size:13px;";
-    box.textContent = "⏳ Проверка подписки...";
-    anchor.insertAdjacentElement("beforebegin", box);
-
-    var cached = localStorage.getItem("mts_sub_until_v1") || "";
-    if (cached) renderBadge(box, cached);
-
-    var u = typeof getCloudUrl === "function" ? getCloudUrl() : "";
-    if (!u) return;
-    fetch(u + "?action=pullSector")
-      .then(function(r) { return r.json(); })
-      .then(function(j) {
-        if (j && j.ok && j.subUntil !== undefined) {
-          localStorage.setItem("mts_sub_until_v1", j.subUntil || "");
-          renderBadge(box, j.subUntil || "");
+    if (!isDs && !isAdm) {
+      if (old) old.remove();
+      return;
+    }
+    if (!old) {
+      var target = null;
+      var btns = document.querySelectorAll("button");
+      for (var i = 0; i < btns.length; i++) {
+        var t = btns[i].textContent || "";
+        if (t.indexOf("Скопировать отчёт") !== -1 || t.indexOf("Изменить URL") !== -1) {
+          target = btns[i];
+          break;
         }
-      }).catch(function(){});
-  };
+      }
+      if (!target) return;
+      old = document.createElement("div");
+      old.id = "liveSubBanner";
+      old.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:#1e293b;color:#94a3b8;font-size:13px;text-align:center;";
+      old.textContent = "⏳ Проверка подписки...";
+      target.insertAdjacentElement("beforebegin", old);
+
+      var cached = localStorage.getItem("mts_sub_until_v1") || "";
+      if (cached) paintBadge(old, cached);
+    }
+
+    if (Date.now() - lastFetchTs > 15000) {
+      lastFetchTs = Date.now();
+      var u = typeof getCloudUrl === "function" ? getCloudUrl() : (localStorage.getItem("mts_cloud_url_v1") || "");
+      if (u) {
+        fetch(u + "?action=pullSector")
+          .then(function(r) { return r.json(); })
+          .then(function(j) {
+            if (j && j.ok && j.subUntil !== undefined) {
+              localStorage.setItem("mts_sub_until_v1", j.subUntil || "");
+              var b = document.getElementById("liveSubBanner");
+              if (b) paintBadge(b, j.subUntil || "");
+            }
+          }).catch(function(){});
+      }
+    }
+  }
+
+  setInterval(ensureWidgets, 800);
 })();
 </script><script>
 const DEFAULT_CLOUD_URL = '';

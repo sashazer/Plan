@@ -159,107 +159,129 @@ body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,
   window.__ALL_URLS = SECTORS;
   window.__ALL_NAMES = NAMES;
   window.__ALL_SUBS = {"gorbunov": "2027-01-31", "chernov": "2027-01-31", "tegenceva": "2027-01-31"};
-  (function(){
-  var cachedSubUntil = null;
-  var detectedScriptUrl = "";
-  var isFetching = false;
+  (function() {
+  const STORAGE_KEY = 'ds_sub_until_cache';
+  let currentSubUntil = sessionStorage.getItem(STORAGE_KEY) || '';
 
-  var origFetch = window.fetch;
-  if (origFetch) {
-    window.fetch = function(input, init) {
-      var urlStr = (typeof input === "string") ? input : (input && input.url) || "";
-      if (urlStr.indexOf("https://google.com") === 0) {
-        detectedScriptUrl = urlStr.split("?")[0];
-      }
-      return origFetch.apply(this, arguments).then(function(res) {
-        if (urlStr.indexOf("https://google.com") === 0) {
-          res.clone().json().then(function(data) {
-            if (data && data.subUntil) {
-              cachedSubUntil = data.subUntil;
-            }
-          }).catch(function(){});
-        }
-        return res;
-      });
-    };
-  }
-
-  function findScriptUrl() {
-    if (detectedScriptUrl) return detectedScriptUrl;
-    var keys = Object.keys(localStorage);
-    for (var i = 0; i < keys.length; i++) {
-      var val = localStorage.getItem(keys[i]) || "";
-      if (val.indexOf("https://google.com") === 0) {
-        return val.split("?")[0].trim();
+  function extractSubUntil(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    if (typeof obj.subUntil === 'string' && obj.subUntil.trim()) return obj.subUntil.trim();
+    if (typeof obj.sub_until === 'string' && obj.sub_until.trim()) return obj.sub_until.trim();
+    for (const key in obj) {
+      if (obj[key] && typeof obj[key] === 'object') {
+        const found = extractSubUntil(obj[key]);
+        if (found) return found;
       }
     }
-    return "";
+    return null;
   }
 
-  function renderBadge(pinBtn, subUntil) {
-    if (!subUntil || document.getElementById("dsSubBadge")) return;
-
-    var cleanDate = String(subUntil).split("T")[0].trim();
-    var end = new Date(cleanDate + "T00:00:00");
-    if (isNaN(end.getTime())) return;
-
-    var now = new Date();
-    now.setHours(0, 0, 0, 0);
-    var diff = Math.round((end - now) / 86400000);
-
-    var color = "#4ade80";
-    var text = "🟢 Подписка активна: " + diff + " дн. (до " + cleanDate + ")";
-    if (diff < 0) {
-      color = "#f87171";
-      text = "🔴 Подписка истекла " + Math.abs(diff) + " дн. назад (до " + cleanDate + ")";
-    } else if (diff === 0) {
-      color = "#facc15";
-      text = "🟡 Последний день подписки! (до " + cleanDate + ")";
-    } else if (diff <= 3) {
-      color = "#facc15";
-      text = "🟡 Осталось " + diff + " дн. (до " + cleanDate + ")";
-    }
-
-    var badge = document.createElement("div");
-    badge.id = "dsSubBadge";
-    badge.style.cssText = "background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:8px 12px;margin:8px 0 6px 0;font-size:12px;font-weight:700;text-align:center;color:" + color + ";";
-    badge.textContent = text;
-
-    if (pinBtn && pinBtn.parentElement) {
-      pinBtn.parentElement.insertBefore(badge, pinBtn);
-    }
-  }
-
-  setInterval(function() {
-    var pinBtn = Array.from(document.querySelectorAll("button")).find(function(b) {
-      return (b.textContent || "").includes("Пароль ДС") && b.offsetParent !== null;
-    });
-
-    if (!pinBtn || document.getElementById("dsSubBadge")) return;
-
-    if (cachedSubUntil) {
-      renderBadge(pinBtn, cachedSubUntil);
-      return;
-    }
-
-    if (isFetching) return;
-    var url = findScriptUrl();
-    if (!url) return;
-
-    isFetching = true;
-    origFetch(url + "?action=pullSector")
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        isFetching = false;
-        if (data && data.subUntil) {
-          cachedSubUntil = data.subUntil;
-          renderBadge(pinBtn, cachedSubUntil);
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const response = await origFetch.apply(this, args);
+    try {
+      const clone = response.clone();
+      clone.text().then(text => {
+        if (text && (text.includes('subUntil') || text.includes('sub_until'))) {
+          const data = JSON.parse(text);
+          const dateStr = extractSubUntil(data);
+          if (dateStr) {
+            currentSubUntil = dateStr;
+            sessionStorage.setItem(STORAGE_KEY, dateStr);
+            renderBadge();
+          }
         }
-      })
-      .catch(function() {
-        isFetching = false;
-      });
-  }, 500);
+      }).catch(() => {});
+    } catch (e) {}
+    return response;
+  };
+
+  function parseDate(str) {
+    if (!str) return null;
+    const clean = str.split('T')[0].trim();
+    const parts = clean.split('-');
+    if (parts.length === 3) {
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+    const d = new Date(str);
+    return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function renderBadge() {
+    if (!currentSubUntil) return;
+    const targetDate = parseDate(currentSubUntil);
+    if (!targetDate) return;
+
+    const btn = Array.from(document.querySelectorAll('button, div, a, span'))
+      .find(el => el.children.length === 0 && el.textContent && el.textContent.includes('Пароль ДС'));
+    if (!btn) return;
+
+    const anchor = btn.closest('button') || btn;
+    const parent = anchor.parentElement;
+    if (!parent) return;
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+
+    const dd = String(targetDate.getDate()).padStart(2, '0');
+    const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = targetDate.getFullYear();
+    const formattedDate = `${dd}.${mm}.${yyyy}`;
+
+    let bg = 'rgba(16, 185, 129, 0.22)';
+    let border = 'rgba(52, 211, 153, 0.55)';
+    let color = '#a7f3d0';
+    let icon = '🟢';
+
+    if (diffDays <= 3 && diffDays > 0) {
+      bg = 'rgba(245, 158, 11, 0.25)';
+      border = 'rgba(251, 191, 36, 0.6)';
+      color = '#fde68a';
+      icon = '🟡';
+    } else if (diffDays <= 0) {
+      bg = 'rgba(239, 68, 68, 0.3)';
+      border = 'rgba(248, 113, 113, 0.7)';
+      color = '#fecaca';
+      icon = '🔴';
+    }
+
+    const daysLabel = diffDays > 0 ? `осталось ${diffDays} дн.` : 'истекла';
+    const text = `${icon} Подписка: ${daysLabel} (до ${formattedDate})`;
+
+    let badge = document.getElementById('dsSubBadge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'dsSubBadge';
+      badge.style.cssText = `
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        width: fit-content;
+      `;
+      parent.insertBefore(badge, anchor);
+    }
+
+    badge.style.background = bg;
+    badge.style.border = `1px solid ${border}`;
+    badge.style.color = color;
+    if (badge.textContent !== text) {
+      badge.textContent = text;
+    }
+  }
+
+  const observer = new MutationObserver(() => renderBadge());
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(renderBadge, 1500);
 })();
 
   window.__ALL_REGIONS_MAP = {"gorbunov": "dr_sidorkin", "chernov": "dr_2", "tegenceva": "dr_sidorkin"};

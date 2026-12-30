@@ -349,8 +349,7 @@ async function checkServerAuth(role, code, pin) {
     return true;
   }
   try {
-    const q = `?action=auth&role=${encodeURIComponent(role)}&code=${encodeURIComponent(code || '')}&pin=${encodeURIComponent(pin || '')}`;
-    const res = await (await fetch(url + q, { redirect: 'follow' })).json();
+    const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: 'auth', role: role, office: code || '', pin: pin || '' }) })).json();
     return Boolean(res && res.ok);
   } catch (e) {
     await uiAlert('Ошибка соединения с сервером проверки пароля!');

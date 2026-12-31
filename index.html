@@ -1,4 +1,65 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Планы • МТС</title><style>:root{--bg:#03050a;--card:rgba(14,20,34,.84);--sub:rgba(6,9,17,.88);--text:#f8fafc;--muted:#94a3b8;--border:rgba(255,255,255,.11);--red:#ff1726;--red-soft:rgba(227,6,19,.2);--green:#10b981;--green-soft:rgba(34,197,94,.18);--amber:#f59e0b;--amber-soft:rgba(245,158,11,.18);--blue:#38bdf8;--blue-soft:rgba(56,189,248,.16)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 15% -5%,rgba(255,23,38,.26) 0%,transparent 45%),radial-gradient(circle at 85% 12%,rgba(56,189,248,.16) 0%,transparent 42%),#03050a;background-attachment:fixed;color:var(--text);font-variant-numeric:tabular-nums;overflow-x:hidden;-webkit-font-smoothing:antialiased}.container{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:5px;position:relative;z-index:2}.hidden{display:none!important}.snow-wrap{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.snow-wrap.off{display:none}.flake{position:absolute;top:-24px;color:rgba(255,255,255,.26);user-select:none;animation:fall linear infinite}@keyframes fall{0%{transform:translateY(-24px) rotate(0deg)}100%{transform:translateY(105vh) rotate(360deg)}}.hero-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff2635 0%,#c40410 48%,#470005 100%);color:#fff;border-radius:16px;padding:8px 9px;border:1px solid rgba(255,255,255,.3);box-shadow:0 12px 30px rgba(227,6,19,.4)}.profile-bar{display:flex;align-items:center;gap:4px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}.brand-tag{background:#fff;color:var(--red);font-size:10px;font-weight:900;padding:3.5px 7px;border-radius:7px;letter-spacing:.5px;cursor:pointer;flex-shrink:0}.brand-tag.snow-muted{opacity:.65;filter:grayscale(.4)}.office-input{flex:1;min-width:65px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 7px;font-size:12px;font-weight:900;color:#fff;outline:none;text-transform:uppercase}.p-btn{height:25px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.16);color:#fff;font-size:10.5px;font-weight:800;cursor:pointer;flex-shrink:0}.header-top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}.title{font-size:14.5px;font-weight:900;margin:0}.header-btns{display:flex;gap:3.5px;flex-wrap:wrap;align-items:center}.icon-btn{border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;padding:3px 6px;font-size:10px;font-weight:800;cursor:pointer}.icon-btn.active{background:#fff;color:#d90411;border-color:#fff}.summary-box{background:rgba(4,6,12,.45);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:5px 8px;margin-bottom:6px}.summary-row{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;margin-bottom:4px}.hero-track{position:relative;height:5px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}.hero-fill{height:100%;border-radius:999px;transition:width .3s ease}.days-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.day-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:3px;text-align:center}.day-label{font-size:8.5px;color:rgba(255,255,255,.85);font-weight:700}.day-val{font-size:12.5px;font-weight:900;color:#fde047}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px 0;position:sticky;top:0;z-index:10;background:rgba(3,5,10,.92)}.ds-tabs{grid-template-columns:repeat(3,1fr)}.tab{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:5px 4px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer;text-align:center}.tab.active{background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border-color:rgba(255,255,255,.3)}.kpi-card,.day-card{background:linear-gradient(160deg,rgba(18,25,42,.9),rgba(10,14,24,.94));border-radius:12px;padding:6px 8px;border:1px solid var(--border);border-left:3.5px solid var(--red);display:flex;flex-direction:column;gap:4px}.card-ok{border-color:rgba(16,185,129,.35)!important;border-left-color:#10b981!important}.card-warn{border-color:rgba(245,158,11,.35)!important;border-left-color:#f59e0b!important}.card-bad{border-color:rgba(255,23,38,.3)!important;border-left-color:#ff1726!important}.kpi-card.collapsed .metrics-row,.kpi-card.collapsed .controls-row{display:none}.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:4px;cursor:pointer}.kpi-name-wrap{display:flex;align-items:center;gap:4px;min-width:0}.cat-dot{font-size:8px;font-weight:900;padding:2px 5px;border-radius:5px;text-transform:uppercase;flex-shrink:0}.cat-mts{background:var(--red-soft);color:#ff6b75}.cat-mp{background:var(--amber-soft);color:#fbbf24}.cat-bank{background:var(--blue-soft);color:#38bdf8}.kpi-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.head-right{display:flex;align-items:center;gap:4px;flex-shrink:0}.mini-stat{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}.pct-pill{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px}.status-ok{background:var(--green-soft);color:#4ade80}.status-bad{background:var(--red-soft);color:#ff5c67}.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--sub);border-radius:8px;padding:3.5px 2px;text-align:center;border:1px solid var(--border)}.m-label{font-size:7.5px;color:var(--muted);font-weight:700;text-transform:uppercase}.m-val{font-size:10px;font-weight:900;margin-top:1px}.plan-edit-input{width:100%;text-align:center;border:1px solid var(--blue);border-radius:5px;background:var(--bg);font-size:10.5px;font-weight:800;color:var(--blue);padding:1px}.controls-row{display:flex;align-items:center;justify-content:space-between;gap:4px}.fact-box{display:flex;align-items:center;gap:4px;background:var(--sub);border:1px solid var(--border);border-radius:8px;padding:3px 6px;flex:1}.fact-box span{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}.fact-input{width:100%;border:none;background:transparent;font-size:12px;font-weight:900;color:var(--text);outline:none;min-width:0}.btn-group{display:flex;gap:3px}.btn{border:none;border-radius:7px;height:24px;min-width:28px;padding:0 5px;font-size:10px;font-weight:800;cursor:pointer}.btn:active{transform:scale(.92)}.btn-minus{background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.12)}.btn-plus{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}.btn-day{background:var(--blue-soft);color:var(--blue);border:1px solid rgba(56,189,248,.3)}.day-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:4.5px 7px;display:flex;align-items:center;justify-content:space-between;gap:5px}.btn-add-kpi{width:100%;background:var(--blue-soft);color:var(--blue);border:1px dashed rgba(56,189,248,.5);padding:7px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}.footer-actions{display:flex;flex-direction:column;gap:5px;margin-top:4px}.sync-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}.btn-primary{width:100%;background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border:1px solid rgba(255,255,255,.22);padding:9.5px;border-radius:11px;font-size:12px;font-weight:900;cursor:pointer}.btn-primary.copied-ok{background:linear-gradient(135deg,#10b981,#059669)}.btn-secondary{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px;border-radius:9px;font-size:10.5px;font-weight:800;cursor:pointer}.btn-cloud-up{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3);color:#38bdf8}.btn-cloud-down{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#4ade80}.sync-status{text-align:center;font-size:9.5px;color:var(--muted);font-weight:700}.ds-sec-row{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 1px}.ds-sec-title{font-size:9.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.ds-filter-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;font-size:9px;font-weight:800;padding:2.5px 7px;border-radius:999px;cursor:pointer}.ds-filter-chip.active{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.45);color:#38bdf8}.ds-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.ds-tile{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5.5px;cursor:pointer;display:flex;flex-direction:column;gap:2.5px;border-top:2.5px solid #ff1726}.ds-tile.ok{border-top-color:#22c55e;background:linear-gradient(180deg,rgba(34,197,94,.12),var(--card) 70%)}.ds-tile.warn{border-top-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.12),var(--card) 70%)}.ds-grid .ds-tile:last-child:nth-child(4n+1){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 11px}.ds-tile-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.ds-tile-code{font-size:11px;font-weight:900}.ds-tile-lag{font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--red-soft);color:#ff5c67}.ds-tile-lag.ok{background:var(--green-soft);color:#4ade80}.ds-tile-pct{font-size:12.5px;font-weight:900}.ds-grp{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}.ds-grp-head{padding:6px 9px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.03);font-size:11px;font-weight:900}.ds-grp-item{padding:5px 9px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);font-size:11px}.lock-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 8%,#6b0512 0%,#1c050c 46%,#05070e 86%);display:flex;align-items:center;justify-content:center;padding:16px}.lock-card{width:100%;max-width:360px;background:linear-gradient(165deg,rgba(36,13,23,.96),rgba(12,17,30,.98));border:1.5px solid rgba(253,224,71,.4);border-radius:24px;padding:20px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.88)}.lock-logo{display:inline-block;background:linear-gradient(135deg,#ff1f2d,#b8040f);color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;margin-bottom:10px}.lock-title{font-size:19px;font-weight:900;margin:0 0 6px;color:#fde047}.lock-sub{font-size:11.5px;color:#cbd5e1;margin:0 0 14px;font-weight:600}.lock-input{width:100%;background:rgba(5,7,14,.75);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:11px;font-size:15px;font-weight:900;color:#fff;text-align:center;text-transform:uppercase;outline:none;margin-bottom:10px}.lock-btn-main{width:100%;background:linear-gradient(135deg,#ff2432,#b8040f);color:#fff;border:1px solid rgba(253,224,71,.4);border-radius:12px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;margin-bottom:8px}.lock-btn-ds{width:100%;background:rgba(253,224,71,.14);border:1px solid rgba(253,224,71,.4);color:#fde047;border-radius:12px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer}.undo-btn,.top-btn{position:fixed;bottom:14px;z-index:90;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900;cursor:pointer;opacity:0;pointer-events:none;transition:.2s}.undo-btn{left:12px;background:#1e293b;border:1.5px solid #fde047;color:#fde047}.top-btn{right:12px;background:#e30613;border:1.5px solid rgba(255,255,255,.4);color:#fff}.undo-btn.show,.top-btn.show{opacity:1;pointer-events:auto}.ui-modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.86);backdrop-filter:blur(6px);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}.ui-modal-card{background:linear-gradient(165deg,#182034,#0d121f);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;width:100%;max-width:340px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.85)}.ui-modal-title{font-size:16px;font-weight:900;margin-bottom:6px;color:#f8fafc}.ui-modal-sub{font-size:12.5px;color:#94a3b8;margin-bottom:14px;line-height:1.4;white-space:pre-line}.ui-modal-inp{width:100%;background:#060911;border:1.5px solid #334155;border-radius:12px;padding:11px;color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:14px;outline:none}.ui-modal-inp:focus{border-color:#38bdf8}.ui-modal-btns{display:flex;gap:8px}.ui-modal-btn{flex:1;padding:11px;border-radius:12px;border:none;font-weight:800;font-size:13.5px;cursor:pointer}.ui-modal-can{background:#1e293b;color:#cbd5e1}.ui-modal-ok{background:linear-gradient(135deg,#ff2432,#b8040f);color:#fff}.sec-owner-badge{display:inline-block;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin:2px 0 6px}.ds-sub-badge{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:12px;font-weight:800;text-align:center}</style></head><body><script src="https://st.max.ru/js/max-web-app.js"></script><script>
+<!DOCTYPE html><html lang="ru"><head><script>
+(function(){
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showCopyToast(msg) {
+    let t = document.getElementById('mtsCopyToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'mtsCopyToast';
+      t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.18);z-index:99999;transition:opacity 0.25s;';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = '0'; }, 2200);
+  }
+
+  const origWriteText = (navigator.clipboard && navigator.clipboard.writeText)
+    ? navigator.clipboard.writeText.bind(navigator.clipboard)
+    : null;
+
+  if (!navigator.clipboard) {
+    Object.defineProperty(navigator, 'clipboard', { value: {}, writable: true });
+  }
+
+  navigator.clipboard.writeText = async function(text) {
+    const str = String(text || '');
+    try {
+      if (origWriteText) {
+        await origWriteText(str);
+        showCopyToast('✅ Текст скопирован в буфер обмена');
+        return;
+      }
+    } catch (err) {}
+
+    if (fallbackCopy(str)) {
+      showCopyToast('✅ Текст скопирован в буфер обмена');
+      return;
+    }
+
+    // Если WebView заблокировал оба метода — открываем окно с выделенным текстом для ручного копирования
+    prompt('Скопируйте текст вручную (Ctrl+C / Копировать):', str);
+  };
+})();
+</script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Планы • МТС</title><style>:root{--bg:#03050a;--card:rgba(14,20,34,.84);--sub:rgba(6,9,17,.88);--text:#f8fafc;--muted:#94a3b8;--border:rgba(255,255,255,.11);--red:#ff1726;--red-soft:rgba(227,6,19,.2);--green:#10b981;--green-soft:rgba(34,197,94,.18);--amber:#f59e0b;--amber-soft:rgba(245,158,11,.18);--blue:#38bdf8;--blue-soft:rgba(56,189,248,.16)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;padding:5px 5px 28px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 15% -5%,rgba(255,23,38,.26) 0%,transparent 45%),radial-gradient(circle at 85% 12%,rgba(56,189,248,.16) 0%,transparent 42%),#03050a;background-attachment:fixed;color:var(--text);font-variant-numeric:tabular-nums;overflow-x:hidden;-webkit-font-smoothing:antialiased}.container{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:5px;position:relative;z-index:2}.hidden{display:none!important}.snow-wrap{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.snow-wrap.off{display:none}.flake{position:absolute;top:-24px;color:rgba(255,255,255,.26);user-select:none;animation:fall linear infinite}@keyframes fall{0%{transform:translateY(-24px) rotate(0deg)}100%{transform:translateY(105vh) rotate(360deg)}}.hero-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff2635 0%,#c40410 48%,#470005 100%);color:#fff;border-radius:16px;padding:8px 9px;border:1px solid rgba(255,255,255,.3);box-shadow:0 12px 30px rgba(227,6,19,.4)}.profile-bar{display:flex;align-items:center;gap:4px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}.brand-tag{background:#fff;color:var(--red);font-size:10px;font-weight:900;padding:3.5px 7px;border-radius:7px;letter-spacing:.5px;cursor:pointer;flex-shrink:0}.brand-tag.snow-muted{opacity:.65;filter:grayscale(.4)}.office-input{flex:1;min-width:65px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 7px;font-size:12px;font-weight:900;color:#fff;outline:none;text-transform:uppercase}.p-btn{height:25px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.16);color:#fff;font-size:10.5px;font-weight:800;cursor:pointer;flex-shrink:0}.header-top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap}.title{font-size:14.5px;font-weight:900;margin:0}.header-btns{display:flex;gap:3.5px;flex-wrap:wrap;align-items:center}.icon-btn{border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;padding:3px 6px;font-size:10px;font-weight:800;cursor:pointer}.icon-btn.active{background:#fff;color:#d90411;border-color:#fff}.summary-box{background:rgba(4,6,12,.45);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:5px 8px;margin-bottom:6px}.summary-row{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;margin-bottom:4px}.hero-track{position:relative;height:5px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden}.hero-fill{height:100%;border-radius:999px;transition:width .3s ease}.days-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.day-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:3px;text-align:center}.day-label{font-size:8.5px;color:rgba(255,255,255,.85);font-weight:700}.day-val{font-size:12.5px;font-weight:900;color:#fde047}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px 0;position:sticky;top:0;z-index:10;background:rgba(3,5,10,.92)}.ds-tabs{grid-template-columns:repeat(3,1fr)}.tab{border:1px solid var(--border);background:var(--card);color:var(--muted);padding:5px 4px;border-radius:9px;font-size:10px;font-weight:800;cursor:pointer;text-align:center}.tab.active{background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border-color:rgba(255,255,255,.3)}.kpi-card,.day-card{background:linear-gradient(160deg,rgba(18,25,42,.9),rgba(10,14,24,.94));border-radius:12px;padding:6px 8px;border:1px solid var(--border);border-left:3.5px solid var(--red);display:flex;flex-direction:column;gap:4px}.card-ok{border-color:rgba(16,185,129,.35)!important;border-left-color:#10b981!important}.card-warn{border-color:rgba(245,158,11,.35)!important;border-left-color:#f59e0b!important}.card-bad{border-color:rgba(255,23,38,.3)!important;border-left-color:#ff1726!important}.kpi-card.collapsed .metrics-row,.kpi-card.collapsed .controls-row{display:none}.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:4px;cursor:pointer}.kpi-name-wrap{display:flex;align-items:center;gap:4px;min-width:0}.cat-dot{font-size:8px;font-weight:900;padding:2px 5px;border-radius:5px;text-transform:uppercase;flex-shrink:0}.cat-mts{background:var(--red-soft);color:#ff6b75}.cat-mp{background:var(--amber-soft);color:#fbbf24}.cat-bank{background:var(--blue-soft);color:#38bdf8}.kpi-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.head-right{display:flex;align-items:center;gap:4px;flex-shrink:0}.mini-stat{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}.pct-pill{font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px}.status-ok{background:var(--green-soft);color:#4ade80}.status-bad{background:var(--red-soft);color:#ff5c67}.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--sub);border-radius:8px;padding:3.5px 2px;text-align:center;border:1px solid var(--border)}.m-label{font-size:7.5px;color:var(--muted);font-weight:700;text-transform:uppercase}.m-val{font-size:10px;font-weight:900;margin-top:1px}.plan-edit-input{width:100%;text-align:center;border:1px solid var(--blue);border-radius:5px;background:var(--bg);font-size:10.5px;font-weight:800;color:var(--blue);padding:1px}.controls-row{display:flex;align-items:center;justify-content:space-between;gap:4px}.fact-box{display:flex;align-items:center;gap:4px;background:var(--sub);border:1px solid var(--border);border-radius:8px;padding:3px 6px;flex:1}.fact-box span{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}.fact-input{width:100%;border:none;background:transparent;font-size:12px;font-weight:900;color:var(--text);outline:none;min-width:0}.btn-group{display:flex;gap:3px}.btn{border:none;border-radius:7px;height:24px;min-width:28px;padding:0 5px;font-size:10px;font-weight:800;cursor:pointer}.btn:active{transform:scale(.92)}.btn-minus{background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.12)}.btn-plus{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff}.btn-day{background:var(--blue-soft);color:var(--blue);border:1px solid rgba(56,189,248,.3)}.day-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:4.5px 7px;display:flex;align-items:center;justify-content:space-between;gap:5px}.btn-add-kpi{width:100%;background:var(--blue-soft);color:var(--blue);border:1px dashed rgba(56,189,248,.5);padding:7px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer}.footer-actions{display:flex;flex-direction:column;gap:5px;margin-top:4px}.sync-row{display:grid;grid-template-columns:1fr 1fr;gap:5px}.btn-primary{width:100%;background:linear-gradient(135deg,#ff2635,#b3040f);color:#fff;border:1px solid rgba(255,255,255,.22);padding:9.5px;border-radius:11px;font-size:12px;font-weight:900;cursor:pointer}.btn-primary.copied-ok{background:linear-gradient(135deg,#10b981,#059669)}.btn-secondary{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px;border-radius:9px;font-size:10.5px;font-weight:800;cursor:pointer}.btn-cloud-up{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.3);color:#38bdf8}.btn-cloud-down{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:#4ade80}.sync-status{text-align:center;font-size:9.5px;color:var(--muted);font-weight:700}.ds-sec-row{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 1px}.ds-sec-title{font-size:9.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.ds-filter-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;font-size:9px;font-weight:800;padding:2.5px 7px;border-radius:999px;cursor:pointer}.ds-filter-chip.active{background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.45);color:#38bdf8}.ds-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.ds-tile{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:5.5px;cursor:pointer;display:flex;flex-direction:column;gap:2.5px;border-top:2.5px solid #ff1726}.ds-tile.ok{border-top-color:#22c55e;background:linear-gradient(180deg,rgba(34,197,94,.12),var(--card) 70%)}.ds-tile.warn{border-top-color:#f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.12),var(--card) 70%)}.ds-grid .ds-tile:last-child:nth-child(4n+1){grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding:7px 11px}.ds-tile-top{display:flex;justify-content:space-between;align-items:center;gap:6px}.ds-tile-code{font-size:11px;font-weight:900}.ds-tile-lag{font-size:8.5px;font-weight:800;padding:1px 4px;border-radius:4px;background:var(--red-soft);color:#ff5c67}.ds-tile-lag.ok{background:var(--green-soft);color:#4ade80}.ds-tile-pct{font-size:12.5px;font-weight:900}.ds-grp{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}.ds-grp-head{padding:6px 9px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.03);font-size:11px;font-weight:900}.ds-grp-item{padding:5px 9px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);font-size:11px}.lock-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 8%,#6b0512 0%,#1c050c 46%,#05070e 86%);display:flex;align-items:center;justify-content:center;padding:16px}.lock-card{width:100%;max-width:360px;background:linear-gradient(165deg,rgba(36,13,23,.96),rgba(12,17,30,.98));border:1.5px solid rgba(253,224,71,.4);border-radius:24px;padding:20px 18px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.88)}.lock-logo{display:inline-block;background:linear-gradient(135deg,#ff1f2d,#b8040f);color:#fff;font-size:11px;font-weight:900;padding:4px 12px;border-radius:999px;margin-bottom:10px}.lock-title{font-size:19px;font-weight:900;margin:0 0 6px;color:#fde047}.lock-sub{font-size:11.5px;color:#cbd5e1;margin:0 0 14px;font-weight:600}.lock-input{width:100%;background:rgba(5,7,14,.75);border:1.5px solid rgba(255,255,255,.18);border-radius:12px;padding:11px;font-size:15px;font-weight:900;color:#fff;text-align:center;text-transform:uppercase;outline:none;margin-bottom:10px}.lock-btn-main{width:100%;background:linear-gradient(135deg,#ff2432,#b8040f);color:#fff;border:1px solid rgba(253,224,71,.4);border-radius:12px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;margin-bottom:8px}.lock-btn-ds{width:100%;background:rgba(253,224,71,.14);border:1px solid rgba(253,224,71,.4);color:#fde047;border-radius:12px;padding:10px;font-size:12.5px;font-weight:900;cursor:pointer}.undo-btn,.top-btn{position:fixed;bottom:14px;z-index:90;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:900;cursor:pointer;opacity:0;pointer-events:none;transition:.2s}.undo-btn{left:12px;background:#1e293b;border:1.5px solid #fde047;color:#fde047}.top-btn{right:12px;background:#e30613;border:1.5px solid rgba(255,255,255,.4);color:#fff}.undo-btn.show,.top-btn.show{opacity:1;pointer-events:auto}.ui-modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.86);backdrop-filter:blur(6px);z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}.ui-modal-card{background:linear-gradient(165deg,#182034,#0d121f);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;width:100%;max-width:340px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.85)}.ui-modal-title{font-size:16px;font-weight:900;margin-bottom:6px;color:#f8fafc}.ui-modal-sub{font-size:12.5px;color:#94a3b8;margin-bottom:14px;line-height:1.4;white-space:pre-line}.ui-modal-inp{width:100%;background:#060911;border:1.5px solid #334155;border-radius:12px;padding:11px;color:#fff;font-size:16px;font-weight:800;text-align:center;margin-bottom:14px;outline:none}.ui-modal-inp:focus{border-color:#38bdf8}.ui-modal-btns{display:flex;gap:8px}.ui-modal-btn{flex:1;padding:11px;border-radius:12px;border:none;font-weight:800;font-size:13.5px;cursor:pointer}.ui-modal-can{background:#1e293b;color:#cbd5e1}.ui-modal-ok{background:linear-gradient(135deg,#ff2432,#b8040f);color:#fff}.sec-owner-badge{display:inline-block;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin:2px 0 6px}.ds-sub-badge{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:12px;font-weight:800;text-align:center}</style></head><body><script src="https://st.max.ru/js/max-web-app.js"></script><script>
 (function(){
   var SECTORS = JSON.parse(decodeURIComponent(escape(atob("eyJnb3JidW5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYndvOHp5dnJyVjVST2tzLVNFUXBDN0F2QTNnajlZVnN5X2JSU0VLRFFzS0tTNGJKRlpja1R2SV9OZ20xOHRpVEV4M3NBL2V4ZWMiLCAiY2hlcm5vdiI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnlSWjhKOXU5N0FfVnJhUUpSc0dPX2pmajRRd0lzRzltTDc2SEd3T19sdG5uRnZhLWNJT3NXOHVxRDlUcTRTOWN0Mi9leGVjIiwgInRlZ2VuY2V2YSI6ICJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnhXMHJjWGdZNFRsWC1EMktuSlhJUWtrTy00Tlp0RHNWbV9VN0cyTDcwQnJwNlNNTlM0N3dXWlFRSm1pOVdRR3N0Qi9leGVjIiwgImRlbW8iOiAiaHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3WUZhTWtBRkRpVjczWXZ5aUQzYS0xUHc1RE01WFpqRmRqM1lGNGs0bnRRczMwMFViLUQ5d1RHclR3cU1QeHdyY3IvZXhlYyJ9"))));
   var NAMES = {"gorbunov": "Горбунов", "chernov": "Чернов", "tegenceva": "Тегенцева", "demo": "Демо-сектор (Витрина)"};
@@ -386,7 +447,7 @@ async function checkServerAuth(role, code, pin) {
     });
     const res = await resp.json();
     if (res && res.ok) {
-      if (res.token) sessionStorage.setItem('mts_session_token', res.token); if (pin) sessionStorage.setItem('mts_session_pin', pin); localStorage.setItem('mts_session_token', res.token);
+      if (res.token) { sessionStorage.setItem('mts_session_token', res.token); localStorage.setItem('mts_session_token', res.token); } if (pin) { sessionStorage.setItem('mts_session_pin', pin); localStorage.setItem('mts_session_pin', pin); } if (pin) sessionStorage.setItem('mts_session_pin', pin); localStorage.setItem('mts_session_token', res.token);
       return true;
     }
     window.__LAST_AUTH_ERR = (res && res.error) ? res.error : '';
@@ -423,10 +484,10 @@ async function syncPush(isAuto) {
   if (!url) { if (!isAuto) await uiAlert('Сначала укажите URL таблицы в Админ-панели!'); return; }
   setSyncMsg('⏳ Отправка...');
   try {
-    const payload = dsMode ? { action: 'pushSector', token: sessionStorage.getItem("mts_session_token") || "", dsPin: sessionStorage.getItem("mts_session_pin") || "", adminPin: sessionStorage.getItem("mts_session_pin") || "", offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
+    const payload = dsMode ? { action: 'pushSector', token: sessionStorage.getItem('mts_session_token') || localStorage.getItem('mts_session_token') || '', dsPin: (typeof sessionDsPin !== 'undefined' && sessionDsPin) || sessionStorage.getItem('mts_session_pin') || localStorage.getItem('mts_session_pin') || '', adminPin: (typeof sessionAdminPin !== 'undefined' && sessionAdminPin) || sessionStorage.getItem('mts_session_pin') || localStorage.getItem('mts_session_pin') || '', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
     const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) })).json();
     if (res && res.ok) setSyncMsg('✅ Сохранено (' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + ')');
-    else setSyncMsg('⚠️ Ошибка скрипта: ' + (res?.error || 'неизвестно'), true);
+    else setSyncMsg('⚠️ Ошибка: ' + (res?.error || '') + ' | tok:' + (payload.token ? payload.token.slice(0,6) : 'НЕТ') + ' | pin:' + (payload.dsPin || 'НЕТ') + ' | url:' + url.slice(-12), true);
   } catch (e) { setSyncMsg('❌ Ошибка сети', true); }
 }
 async function importFromCloud() {
@@ -456,6 +517,7 @@ async function syncPull(isAuto) {
   try {
     const st = getActiveOffice();
     const q = dsMode ? '?action=pullSector' : '?action=pullOffice&code=' + encodeURIComponent(st.name);
+      if (dsMode && !isAuto) { await importFromCloud(); return; }
     const data = await (await fetch(url + q, { redirect: 'follow' })).json();
     if (data && data.ok) {
       let updatedCount = 0;
@@ -893,4 +955,193 @@ setInterval(() => { const d = new Date(), t = d.toTimeString().slice(0, 8); cloc
 render();
 
 
+</script><script>
+(function(){
+  function injectSliceSettings() {
+    const target = document.getElementById('dsTabOffices') || document.querySelector('[data-ds-tab="offices"]');
+    if (!target || document.getElementById('dsSlicePanel')) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'dsSlicePanel';
+    panel.style.cssText = 'margin-top:16px;padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);';
+    panel.innerHTML = `
+      <div style="font-weight:700;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;"><span>⏰ Настройка срезов бота</span><label style="font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="slEnabled" checked style="width:16px;height:16px;"> Включены
+        </label></div><div style="font-size:12px;opacity:0.8;margin-bottom:4px;">Время дневных срезов (через запятую):</div><input id="slTimes" type="text" value="14:00, 17:00" placeholder="12:00, 15:00, 18:00" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:#fff;margin-bottom:10px;font-size:14px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;"><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;">Закрытие (основное):</div><select id="slCloseDef" style="width:100%;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#1e2230;color:#fff;font-size:13px;"><option value="19">19:00</option><option value="20" selected>20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></div><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;">Точки закрытия в 19:00:</div><input id="slClose19" type="text" placeholder="F005, I782" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:#fff;font-size:13px;"></div></div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;">Точки позднего закрытия в 22:00 (через запятую):</div><input id="slClose22" type="text" placeholder="U131, U430" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:#fff;margin-bottom:10px;font-size:13px;"><button id="btnSaveSlices" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;background:#e30611;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">💾 Сохранить расписание срезов</button><div id="slMsg" style="font-size:12px;margin-top:6px;text-align:center;"></div>
+    `;
+    target.appendChild(panel);
+
+    const url = (typeof getCloudUrl === 'function') ? getCloudUrl() : '';
+    if (url) {
+      fetch(url + (url.includes('?') ? '&' : '?') + 'action=pullSector')
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.sliceCfg) {
+            document.getElementById('slEnabled').checked = !!res.sliceCfg.enabled;
+            document.getElementById('slTimes').value = res.sliceCfg.slices || '14:00, 17:00';
+            document.getElementById('slCloseDef').value = String(res.sliceCfg.closeDefault || '20');
+            document.getElementById('slClose19').value = res.sliceCfg.close19 || '';
+            document.getElementById('slClose22').value = res.sliceCfg.close22 || '';
+          }
+        }).catch(()=>{});
+    }
+
+    document.getElementById('btnSaveSlices').onclick = async function() {const msgEl = document.getElementById('slMsg');
+      msgEl.textContent = '⏳ Сохраняем...';
+      try {
+        const u = (typeof getCloudUrl === 'function') ? getCloudUrl() : '';
+        const resp = await fetch(u, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain;charset=utf-8'},
+          body: JSON.stringify({
+            action: 'saveSlices',
+            token: sessionStorage.getItem('mts_session_token') || localStorage.getItem('mts_session_token') || '',
+            dsPin: (typeof sessionDsPin !== 'undefined' && sessionDsPin) || sessionStorage.getItem('mts_session_pin') || '',
+            sliceCfg: {
+              enabled: document.getElementById('slEnabled').checked,
+              slices: document.getElementById('slTimes').value,
+              closeDefault: document.getElementById('slCloseDef').value,
+              close19: document.getElementById('slClose19').value,
+              close22: document.getElementById('slClose22').value
+            }
+          })
+        });
+        const data = await resp.json();
+        msgEl.textContent = data.ok ? '✅ Расписание срезов сохранено!' : ('⚠️ ' + (data.error || 'Ошибка'));
+      } catch (e) {
+        msgEl.textContent = '⚠️ Ошибка сети';
+      }
+    };
+  }
+  setInterval(injectSliceSettings, 1200);
+})();
+</script><script>
+(function(){
+  let lastSubUntil = '';
+  let lastSliceCfg = null;
+  let loadedFromServer = false;
+
+  function fetchDsMeta() {
+    if (loadedFromServer) return;
+    const url = (typeof getCloudUrl === 'function') ? getCloudUrl() : '';
+    if (!url) return;
+    loadedFromServer = true;
+    fetch(url + (url.includes('?') ? '&' : '?') + 'action=pullSector')
+      .then(r => r.json())
+      .then(res => {
+        if (!res || !res.ok) return;
+        if (res.subUntil) lastSubUntil = res.subUntil;
+        if (res.sliceCfg) lastSliceCfg = res.sliceCfg;
+        applySliceValues();
+      })
+      .catch(() => { loadedFromServer = false; });
+  }
+
+  function applySliceValues() {
+    if (!lastSliceCfg) return;
+    const en = document.getElementById('slEnabled');
+    const tm = document.getElementById('slTimes');
+    const cd = document.getElementById('slCloseDef');
+    const c19 = document.getElementById('slClose19');
+    const c22 = document.getElementById('slClose22');
+    if (en && !en.dataset.edited) en.checked = !!lastSliceCfg.enabled;
+    if (tm && !tm.dataset.edited) tm.value = lastSliceCfg.slices || '14:00, 17:00';
+    if (cd && !cd.dataset.edited) cd.value = String(lastSliceCfg.closeDefault || '20');
+    if (c19 && !c19.dataset.edited) c19.value = lastSliceCfg.close19 || '';
+    if (c22 && !c22.dataset.edited) c22.value = lastSliceCfg.close22 || '';
+  }
+
+  function renderSubBadge() {
+    const pinBtn = Array.from(document.querySelectorAll('button, div, span')).find(el => el.textContent && el.textContent.includes('Пароль ДС') && el.children.length === 0);
+    if (!pinBtn) return;
+    fetchDsMeta();
+    if (!lastSubUntil) return;
+
+    const end = new Date(lastSubUntil + 'T23:59:59');
+    if (isNaN(end.getTime())) return;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const endDay = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+    const daysLeft = Math.round((endDay - today) / 86400000);
+    const fmtDate = lastSubUntil.split('-').reverse().join('.');
+
+    let badge = document.getElementById('dsSubStatusBadge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'dsSubStatusBadge';
+      badge.style.cssText = 'margin-left:8px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;vertical-align:middle;display:inline-block;';
+      pinBtn.parentElement.appendChild(badge);
+    }
+
+    if (daysLeft < 0) {
+      badge.style.background = 'rgba(0,0,0,0.5)';
+      badge.style.color = '#ff8a8a';
+      badge.textContent = '🚨 Истекла (' + fmtDate + ')';
+    } else if (daysLeft <= 5) {
+      badge.style.background = 'rgba(255,193,7,0.28)';
+      badge.style.border = '1px solid rgba(255,193,7,0.7)';
+      badge.style.color = '#ffe082';
+      badge.textContent = '⚠️ Подписка до ' + fmtDate + ' (' + daysLeft + ' дн.)';
+    } else {
+      badge.style.background = 'rgba(0,0,0,0.25)';
+      badge.style.color = '#fff';
+      badge.textContent = '⏳ До ' + fmtDate + ' (' + daysLeft + ' дн.)';
+    }
+  }
+
+  function injectSliceSettings() {
+    if (document.getElementById('dsSlicePanel')) return;
+    const importBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Импортировать точки из таблицы'));
+    if (!importBtn) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'dsSlicePanel';
+    panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);text-align:left;';
+    panel.innerHTML = `
+<div style="font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;color:#fff;"><span>⏰ Настройка срезов бота</span><label style="font-size:12px;font-weight:500;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="slEnabled" checked style="width:15px;height:15px;"> Включены
+        </label></div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Время дневных срезов (через запятую):</div><input id="slTimes" type="text" value="14:00, 17:00" placeholder="14:00, 17:00" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:8px;font-size:13px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Закрытие (основное):</div><select id="slCloseDef" style="width:100%;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e2230;color:#fff;font-size:12px;"><option value="19">19:00</option><option value="20" selected>20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></div><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Точки закрытия в 19:00:</div><input id="slClose19" type="text" placeholder="F005, I782" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;font-size:12px;"></div></div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Точки позднего закрытия в 22:00 (через запятую):</div><input id="slClose22" type="text" placeholder="U131, U430" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:8px;font-size:12px;"><button id="btnSaveSlices" type="button" style="width:100%;padding:9px;border:none;border-radius:8px;background:#e30611;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">💾 Сохранить расписание срезов</button><div id="slMsg" style="font-size:12px;margin-top:5px;text-align:center;color:#fff;"></div>
+    `;
+    importBtn.insertAdjacentElement('afterend', panel);
+
+    ['slEnabled','slTimes','slCloseDef','slClose19','slClose22'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => { el.dataset.edited = '1'; });
+      if (el) el.addEventListener('change', () => { el.dataset.edited = '1'; });
+    });
+
+    applySliceValues();
+
+    document.getElementById('btnSaveSlices').onclick = async function() {
+      const msgEl = document.getElementById('slMsg');
+      msgEl.textContent = '⏳ Сохраняем...';
+      try {
+        const u = (typeof getCloudUrl === 'function') ? getCloudUrl() : '';
+        const resp = await fetch(u, {
+          method: 'POST',
+          headers: {'Content-Type': 'text/plain;charset=utf-8'},
+          body: JSON.stringify({
+            action: 'saveSlices',
+            token: sessionStorage.getItem('mts_session_token') || localStorage.getItem('mts_session_token') || '',
+            dsPin: (typeof sessionDsPin !== 'undefined' && sessionDsPin) || sessionStorage.getItem('mts_session_pin') || localStorage.getItem('mts_session_pin') || '',
+            sliceCfg: {
+              enabled: document.getElementById('slEnabled').checked,
+              slices: document.getElementById('slTimes').value,
+              closeDefault: document.getElementById('slCloseDef').value,
+              close19: document.getElementById('slClose19').value,
+close22: document.getElementById('slClose22').value
+            }
+          })
+        });
+        const data = await resp.json();
+        msgEl.textContent = data.ok ? '✅ Расписание срезов сохранено!' : ('⚠️ ' + (data.error || 'Ошибка'));
+      } catch (e) {
+        msgEl.textContent = '⚠️ Ошибка сети';
+      }
+    };
+  }
+
+  setInterval(() => {
+    renderSubBadge();
+    injectSliceSettings();
+  }, 800);
+})();
 </script></body></html>

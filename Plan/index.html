@@ -990,8 +990,8 @@ render();
   }
 
   function renderSubBadge() {
-    const isDs = (typeof dsMode !== 'undefined' && dsMode) || document.body.innerText.includes('Кабинет ДС');
-    if (!isDs) return;
+    const pinBtn = Array.from(document.querySelectorAll('button, div, span')).find(el => el.textContent && el.textContent.includes('Пароль ДС') && el.children.length === 0);
+    if (!pinBtn) return;
     fetchDsMeta();
     if (!lastSubUntil) return;
 
@@ -1005,46 +1005,41 @@ render();
 
     let badge = document.getElementById('dsSubStatusBadge');
     if (!badge) {
-      const headers = Array.from(document.querySelectorAll('div, span')).filter(el => el.textContent.trim() === 'Кабинет ДС');
-      if (!headers.length) return;
-      const host = headers[0].parentElement;
-      if (!host) return;
-      badge = document.createElement('div');
+      badge = document.createElement('span');
       badge.id = 'dsSubStatusBadge';
-      badge.style.cssText = 'margin-top:6px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;display:inline-block;';
-      host.appendChild(badge);
+      badge.style.cssText = 'margin-left:8px;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;vertical-align:middle;display:inline-block;';
+      pinBtn.parentElement.appendChild(badge);
     }
 
     if (daysLeft < 0) {
-      badge.style.background = 'rgba(0,0,0,0.45)';
+      badge.style.background = 'rgba(0,0,0,0.5)';
       badge.style.color = '#ff8a8a';
-      badge.textContent = '🚨 Подписка истекла (' + fmtDate + ')';
+      badge.textContent = '🚨 Истекла (' + fmtDate + ')';
     } else if (daysLeft <= 5) {
-      badge.style.background = 'rgba(255,193,7,0.25)';
-      badge.style.border = '1px solid rgba(255,193,7,0.6)';
+      badge.style.background = 'rgba(255,193,7,0.28)';
+      badge.style.border = '1px solid rgba(255,193,7,0.7)';
       badge.style.color = '#ffe082';
-      badge.textContent = '⚠️ Подписка до ' + fmtDate + ' (осталось ' + daysLeft + ' дн.)';
+      badge.textContent = '⚠️ Подписка до ' + fmtDate + ' (' + daysLeft + ' дн.)';
     } else {
-      badge.style.background = 'rgba(0,0,0,0.22)';
-      badge.style.color = 'rgba(255,255,255,0.92)';
-      badge.textContent = '⏳ Подписка до ' + fmtDate + ' (' + daysLeft + ' дн.)';
+      badge.style.background = 'rgba(0,0,0,0.25)';
+      badge.style.color = '#fff';
+      badge.textContent = '⏳ До ' + fmtDate + ' (' + daysLeft + ' дн.)';
     }
   }
 
   function injectSliceSettings() {
-    const target = document.getElementById('dsTabOffices')
-      || document.querySelector('[data-ds-tab="offices"]')
-      || Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Импортировать точки'))?.parentElement;
-
-    if (!target || document.getElementById('dsSlicePanel')) return;
+    if (document.getElementById('dsSlicePanel')) return;
+    const importBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Импортировать точки из таблицы'));
+    if (!importBtn) return;
 
     const panel = document.createElement('div');
     panel.id = 'dsSlicePanel';
-    panel.style.cssText = 'margin-top:16px;padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);text-align:left;';
-    panel.innerHTML = `<div style="font-weight:700;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;"><span>⏰ Настройка срезов бота</span><label style="font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="slEnabled" checked style="width:16px;height:16px;"> Включены
-        </label></div><div style="font-size:12px;opacity:0.8;margin-bottom:4px;">Время дневных срезов (через запятую):</div><input id="slTimes" type="text" value="14:00, 17:00" placeholder="12:00, 15:00, 18:00" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:#fff;margin-bottom:10px;font-size:14px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;"><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;">Закрытие (основное):</div><select id="slCloseDef" style="width:100%;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#1e2230;color:#fff;font-size:13px;"><option value="19">19:00</option><option value="20" selected>20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></div><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;">Точки закрытия в 19:00:</div><input id="slClose19" type="text" placeholder="F005, I782" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:#fff;font-size:13px;"></div></div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;">Точки позднего закрытия в 22:00 (через запятую):</div><input id="slClose22" type="text" placeholder="U131, U430" style="width:100%;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.25);color:#fff;margin-bottom:10px;font-size:13px;"><button id="btnSaveSlices" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;background:#e30611;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">💾 Сохранить расписание срезов</button><div id="slMsg" style="font-size:12px;margin-top:6px;text-align:center;"></div>
+    panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);text-align:left;';
+    panel.innerHTML = `
+<div style="font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;color:#fff;"><span>⏰ Настройка срезов бота</span><label style="font-size:12px;font-weight:500;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="slEnabled" checked style="width:15px;height:15px;"> Включены
+        </label></div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Время дневных срезов (через запятую):</div><input id="slTimes" type="text" value="14:00, 17:00" placeholder="14:00, 17:00" style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:8px;font-size:13px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Закрытие (основное):</div><select id="slCloseDef" style="width:100%;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#1e2230;color:#fff;font-size:12px;"><option value="19">19:00</option><option value="20" selected>20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></div><div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Точки закрытия в 19:00:</div><input id="slClose19" type="text" placeholder="F005, I782" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;font-size:12px;"></div></div><div style="font-size:11px;opacity:0.8;margin-bottom:3px;color:#fff;">Точки позднего закрытия в 22:00 (через запятую):</div><input id="slClose22" type="text" placeholder="U131, U430" style="width:100%;box-sizing:border-box;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:8px;font-size:12px;"><button id="btnSaveSlices" type="button" style="width:100%;padding:9px;border:none;border-radius:8px;background:#e30611;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">💾 Сохранить расписание срезов</button><div id="slMsg" style="font-size:12px;margin-top:5px;text-align:center;color:#fff;"></div>
     `;
-    target.appendChild(panel);
+    importBtn.insertAdjacentElement('afterend', panel);
 
     ['slEnabled','slTimes','slCloseDef','slClose19','slClose22'].forEach(id => {
       const el = document.getElementById(id);
@@ -1071,10 +1066,11 @@ render();
               slices: document.getElementById('slTimes').value,
               closeDefault: document.getElementById('slCloseDef').value,
               close19: document.getElementById('slClose19').value,
-              close22: document.getElementById('slClose22').value
+close22: document.getElementById('slClose22').value
             }
           })
-        });const data = await resp.json();
+        });
+        const data = await resp.json();
         msgEl.textContent = data.ok ? '✅ Расписание срезов сохранено!' : ('⚠️ ' + (data.error || 'Ошибка'));
       } catch (e) {
         msgEl.textContent = '⚠️ Ошибка сети';
@@ -1085,6 +1081,6 @@ render();
   setInterval(() => {
     renderSubBadge();
     injectSliceSettings();
-  }, 1000);
+  }, 800);
 })();
 </script></body></html>

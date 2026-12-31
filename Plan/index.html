@@ -386,7 +386,7 @@ async function checkServerAuth(role, code, pin) {
     });
     const res = await resp.json();
     if (res && res.ok) {
-      if (res.token) sessionStorage.setItem('mts_session_token', res.token); localStorage.setItem('mts_session_token', res.token);
+      if (res.token) sessionStorage.setItem('mts_session_token', res.token); if (pin) sessionStorage.setItem('mts_session_pin', pin); localStorage.setItem('mts_session_token', res.token);
       return true;
     }
     window.__LAST_AUTH_ERR = (res && res.error) ? res.error : '';
@@ -423,7 +423,7 @@ async function syncPush(isAuto) {
   if (!url) { if (!isAuto) await uiAlert('Сначала укажите URL таблицы в Админ-панели!'); return; }
   setSyncMsg('⏳ Отправка...');
   try {
-    const payload = dsMode ? { action: 'pushSector', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
+    const payload = dsMode ? { action: 'pushSector', token: sessionStorage.getItem('mts_session_token') || '', dsPin: sessionStorage.getItem('mts_session_pin') || '', adminPin: sessionStorage.getItem('mts_session_pin') || '', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
     const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) })).json();
     if (res && res.ok) setSyncMsg('✅ Сохранено (' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + ')');
     else setSyncMsg('⚠️ Ошибка скрипта: ' + (res?.error || 'неизвестно'), true);

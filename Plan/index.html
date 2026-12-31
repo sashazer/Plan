@@ -456,6 +456,7 @@ async function syncPull(isAuto) {
   try {
     const st = getActiveOffice();
     const q = dsMode ? '?action=pullSector' : '?action=pullOffice&code=' + encodeURIComponent(st.name);
+      if (dsMode && !isAuto) { await importFromCloud(); return; }
     const data = await (await fetch(url + q, { redirect: 'follow' })).json();
     if (data && data.ok) {
       let updatedCount = 0;

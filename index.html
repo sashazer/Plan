@@ -617,7 +617,7 @@ root.append(tabsBar, dsTabsBar);
 const kpiList = el('div'); kpiList.style.display = 'flex'; kpiList.style.flexDirection = 'column'; kpiList.style.gap = '6px';
 const btnAddKpi = el('button', 'btn-add-kpi hidden', '+ Добавить новый план');
 const footer = el('div', 'footer-actions');
-const btnCopyReport = el('button', 'btn-primary', '📋 Скопировать отчёт для чата');
+const btnCopyReport = el('button', 'btn-primary', '📋 Скопировать отчёт для чата'); btnCopyReport.id = 'btnCopyReport';
 const syncRow = el('div', 'sync-row');
 const btnPushCloud = el('button', 'btn-secondary btn-cloud-up', '☁️ Отправить в таблицу');
 const btnPullCloud = el('button', 'btn-secondary btn-cloud-down', '📥 Загрузить из таблицы');
@@ -1041,8 +1041,8 @@ render();
     stEl.textContent = '⏳ Сохраняем...';
     try {
       const url = (typeof cloudUrl !== 'undefined' && cloudUrl) ? cloudUrl : (localStorage.getItem('cloud_url') || DEFAULT_CLOUD_URL);
-      const token = localStorage.getItem('auth_token') || localStorage.getItem('ds_token') || '';
-      const dsPin = localStorage.getItem('ds_pin') || '';
+      const token = sessionStorage.getItem('mts_session_token') || localStorage.getItem('mts_session_token') || '';
+      const dsPin = (typeof sessionDsPin !== 'undefined' && sessionDsPin) || sessionStorage.getItem('mts_session_pin') || localStorage.getItem('mts_session_pin') || '';
       if (url) {
         const r = await fetch(url, {
           method: 'POST',

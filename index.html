@@ -167,6 +167,133 @@
     ctx.kpiList.insertAdjacentElement("beforebegin", btn);
   };
 })();
+</script><script>(function(){
+  // 1. Автоподстановка токена сессии во все POST-запросы
+  var rawFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (opts && opts.method && String(opts.method).toUpperCase() === "POST" && typeof opts.body === "string") {
+      try {
+        var b = JSON.parse(opts.body);
+        var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+        if (tok && b.action && b.action !== "auth" && !b.token) {
+          b.token = tok;
+          opts.body = JSON.stringify(b);
+        }
+      } catch(e) {}
+    }
+    return rawFetch.apply(this, arguments);
+  };
+
+  function fmtDateRu(iso) {
+    if (!iso || iso.indexOf("-") === -1) return iso || "не задана";
+    var p = iso.split("T")[0].split("-");
+    return p.length === 3 ? (p[2] + "." + p[1] + "." + p[0]) : iso;
+  }
+  function calcDaysLeft(iso) {
+    if (!iso) return null;
+    var end = new Date(iso.split("T")[0] + "T23:59:59");
+    if (isNaN(end.getTime())) return null;
+    return Math.ceil((end.getTime() - Date.now()) / 86400000);
+  }
+  function paintBadge(el, iso) {
+    var d = calcDaysLeft(iso);
+    if (d === null) {
+      el.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:#1e293b;border:1px solid #334155;color:#94a3b8;font-size:13px;font-weight:700;text-align:center;";
+      el.textContent = "⏳ Подписка: без ограничения срока";
+      return;
+    }
+    var ok = d > 3;
+    var bg = d <= 0 ? "#450a0a" : (ok ? "#052e16" : "#422006");
+    var brd = d <= 0 ? "#ef4444" : (ok ? "#22c55e" : "#f59e0b");
+    var clr = d <= 0 ? "#fca5a5" : (ok ? "#86efac" : "#fde047");
+    el.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:" + bg + ";border:1px solid " + brd + ";color:" + clr + ";font-size:13px;font-weight:700;text-align:center;";
+    el.textContent = d <= 0
+      ? ("⛔ Подписка истекла (" + fmtDateRu(iso) + ")")
+      : ("✅ Подписка до " + fmtDateRu(iso) + " (осталось " + d + " дн.)");
+  }
+
+  var lastFetchTs = 0;
+  function ensureWidgets() {
+    var bodyTxt = document.body ? document.body.innerText : "";
+    var isDs = bodyTxt.indexOf("Кабинет ДС") !== -1;
+    var isAdm = bodyTxt.indexOf("Админ-панель") !== -1;
+    var old = document.getElementById("liveSubBanner");
+    var drBtn = document.getElementById("copyDrSliceBtn");
+
+    if (!isDs && !isAdm) {
+      if (old) old.remove();
+      if (drBtn) drBtn.remove();
+      return;
+    }
+
+    var target = null;
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var t = btns[i].textContent || "";
+      if (t.indexOf("Скопировать отчёт") !== -1 || t.indexOf("Изменить URL") !== -1) {
+        target = btns[i];
+        break;
+      }
+    }
+    if (!target) return;
+
+    if (!old) {
+      old = document.createElement("div");
+      old.id = "liveSubBanner";
+      old.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;background:#1e293b;color:#94a3b8;font-size:13px;text-align:center;";
+      old.textContent = "⏳ Проверка подписки...";
+      target.insertAdjacentElement("beforebegin", old);
+      var cached = localStorage.getItem("mts_sub_until_v1") || "";
+      if (cached) paintBadge(old, cached);
+    }
+
+    if (isDs && !drBtn) {
+      drBtn = document.createElement("button");
+      drBtn.id = "copyDrSliceBtn";
+      drBtn.style.cssText = "width:100%;margin:6px 0 8px;padding:11px;border-radius:12px;font-weight:700;background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;cursor:pointer;";
+      drBtn.textContent = "📋 Скопировать срез для ДР";
+      drBtn.onclick = function() {
+        var raw = localStorage.getItem("mts_plans_dynamic_v4");
+        var st = raw ? JSON.parse(raw) : {};
+        var list = Array.isArray(st.offices) ? st.offices : [];
+        var now = new Date(), h = now.getHours();
+        var slice = h < 15 ? "14:00" : h < 18 ? "17:00" : "Закрытие";var dt = String(now.getDate()).padStart(2, "0") + "." + String(now.getMonth() + 1).padStart(2, "0");
+        var totPlan = 0, totFact = 0, daySum = 0, passedCnt = 0, lines = [];
+        list.forEach(function(o) {
+          var p = Number(o.plan) || 0, f = Number(o.fact) || 0, d = Number(o.dayTotal) || 0;
+          totPlan += p; totFact += f; daySum += d;
+          if (o.dayPassed || d > 0) passedCnt++;
+          var pct = p > 0 ? Math.round((f / p) * 100) : 0;
+          lines.push(((o.dayPassed || d > 0) ? "✅ " : "⏳ ") + (o.name || "ТТ") + ": день " + d.toLocaleString("ru-RU") + " ₽ | мес " + pct + "%");
+        });
+        var totPct = totPlan > 0 ? ((totFact / totPlan) * 100).toFixed(1) : "0.0";
+        var rep = "📊 Срез " + slice + " (" + dt + ")\n💰 За день: " + daySum.toLocaleString("ru-RU") + " ₽ (сдали " + passedCnt + " из " + list.length + ")\n📈 Месяц: " + totPct + "% (" + totFact.toLocaleString("ru-RU") + " / " + totPlan.toLocaleString("ru-RU") + " ₽)\n\n" + lines.join("\n");
+        navigator.clipboard.writeText(rep).then(function() {
+          drBtn.textContent = "✅ Срез скопирован!";
+          setTimeout(function() { drBtn.textContent = "📋 Скопировать срез для ДР"; }, 2500);
+        });
+      };
+      target.insertAdjacentElement("beforebegin", drBtn);
+    }
+
+    if (Date.now() - lastFetchTs > 15000) {
+      lastFetchTs = Date.now();
+      var u = typeof getCloudUrl === "function" ? getCloudUrl() : (localStorage.getItem("mts_cloud_url_v1") || "");
+      if (u) {
+        fetch(u + "?action=pullSector")
+          .then(function(r) { return r.json(); })
+          .then(function(j) {
+            if (j && j.ok && j.subUntil !== undefined) {
+              localStorage.setItem("mts_sub_until_v1", j.subUntil || "");
+              var b = document.getElementById("liveSubBanner");
+              if (b) paintBadge(b, j.subUntil || "");
+            }
+          }).catch(function(){});
+      }
+    }
+  }
+  setInterval(ensureWidgets, 800);
+})();
 </script><script>
 const DEFAULT_CLOUD_URL = '';
 const DEFAULT_ITEMS = [
@@ -259,7 +386,7 @@ async function checkServerAuth(role, code, pin) {
     });
     const res = await resp.json();
     if (res && res.ok) {
-      if (res.token) sessionStorage.setItem('mts_session_token', res.token);
+      if (res.token) sessionStorage.setItem('mts_session_token', res.token); if (pin) sessionStorage.setItem('mts_session_pin', pin); localStorage.setItem('mts_session_token', res.token);
       return true;
     }
     window.__LAST_AUTH_ERR = (res && res.error) ? res.error : '';
@@ -296,7 +423,7 @@ async function syncPush(isAuto) {
   if (!url) { if (!isAuto) await uiAlert('Сначала укажите URL таблицы в Админ-панели!'); return; }
   setSyncMsg('⏳ Отправка...');
   try {
-    const payload = dsMode ? { action: 'pushSector', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
+    const payload = dsMode ? { action: 'pushSector', token: sessionStorage.getItem("mts_session_token") || "", dsPin: sessionStorage.getItem("mts_session_pin") || "", adminPin: sessionStorage.getItem("mts_session_pin") || "", offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
     const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) })).json();
     if (res && res.ok) setSyncMsg('✅ Сохранено (' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + ')');
     else setSyncMsg('⚠️ Ошибка скрипта: ' + (res?.error || 'неизвестно'), true);

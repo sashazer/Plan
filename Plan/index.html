@@ -426,7 +426,7 @@ async function syncPush(isAuto) {
     const payload = dsMode ? { action: 'pushSector', token: sessionStorage.getItem('mts_session_token') || localStorage.getItem('mts_session_token') || '', dsPin: (typeof sessionDsPin !== 'undefined' && sessionDsPin) || sessionStorage.getItem('mts_session_pin') || localStorage.getItem('mts_session_pin') || '', adminPin: (typeof sessionAdminPin !== 'undefined' && sessionAdminPin) || sessionStorage.getItem('mts_session_pin') || localStorage.getItem('mts_session_pin') || '', offices: appState.offices.filter(o => !ADMIN_CODES.includes(o.name)) } : { action: 'pushOffice', office: getActiveOffice() };
     const res = await (await fetch(url, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) })).json();
     if (res && res.ok) setSyncMsg('✅ Сохранено (' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'}) + ')');
-    else setSyncMsg('⚠️ Ошибка скрипта: ' + (res?.error || 'неизвестно'), true);
+    else setSyncMsg('⚠️ Ошибка: ' + (res?.error || '') + ' | tok:' + (payload.token ? payload.token.slice(0,6) : 'НЕТ') + ' | pin:' + (payload.dsPin || 'НЕТ') + ' | url:' + url.slice(-12), true);
   } catch (e) { setSyncMsg('❌ Ошибка сети', true); }
 }
 async function importFromCloud() {

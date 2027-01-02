@@ -620,8 +620,56 @@
         '<div id="admNewDsResult" style="margin-top:8px;font-size:12px;"></div>' +
       '</div>';
 
+    var promoBox = document.createElement("div");
+    promoBox.style.cssText = "padding:14px;border-radius:14px;background:#18202c;border:1px solid #2d3748;margin-top:12px;";
+    promoBox.innerHTML =
+      '<div style="font-weight:700;font-size:15px;margin-bottom:10px;">🎟️ Праздничные промокоды</div>' +
+      '<div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:6px;margin-bottom:8px;">' +
+        '<input id="admPromoCode" placeholder="Код (напр. 8MARTA)" style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;text-transform:uppercase;">' +
+        '<input id="admPromoPct" type="number" min="1" max="90" value="20" style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+      '</div>' +
+      '<input id="admPromoUntil" type="date" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+      '<button id="admPromoAddBtn" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">➕ Создать промокод</button>' +
+      '<div id="admPromoMsg" style="margin-top:6px;font-size:12px;"></div><div id="admPromoList" style="margin-top:10px;"></div>';
+    wrap.appendChild(promoBox);
     var anchor = document.getElementById("kpiList") || document.body;
     anchor.appendChild(wrap);
+
+    function loadAdminPromos() {
+      var listEl = document.getElementById("admPromoList");
+      var pin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+      if (!listEl) return;
+      fetch(MASTER_URL, { method: "POST", body: JSON.stringify({ action: "getPromos", adminPin: pin }) })
+        .then(function(r) { return r.json(); }).then(function(j) {
+          if (!j || !j.ok || !j.promos || !j.promos.length) { listEl.innerHTML = '<div style="font-size:12px;color:#94a3b8;">Промокодов пока нет</div>'; return; }
+          listEl.innerHTML = "";
+          j.promos.forEach(function(p) {
+            var row = document.createElement("div");
+            row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:8px;background:#0f172a;border:1px solid #1e293b;margin-bottom:5px;font-size:12px;";
+            row.innerHTML = '<div><b style="color:#fde047;">' + p.code + '</b> — <b>-' + p.pct + '%</b>' + (p.until ? ' (до ' + p.until + ')' : '') + '</div><button type="button" style="border:none;border-radius:6px;background:#7f1d1d;color:#fca5a5;padding:4px 8px;cursor:pointer;">🗑️</button>';
+            row.querySelector("button").onclick = function() {
+              fetch(MASTER_URL, { method: "POST", body: JSON.stringify({ action: "deletePromo", adminPin: pin, code: p.code }) }).then(loadAdminPromos);
+            };
+            listEl.appendChild(row);
+          });
+        }).catch(function() {});
+    }
+    loadAdminPromos();
+
+    document.getElementById("admPromoAddBtn").onclick = function() {
+      var code = document.getElementById("admPromoCode").value.trim().toUpperCase();
+      var pct = Number(document.getElementById("admPromoPct").value) || 20;
+      var until = document.getElementById("admPromoUntil").value.trim();
+      var msg = document.getElementById("admPromoMsg");
+      var pin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";if (!code) { msg.style.color = "#fca5a5"; msg.textContent = "❌ Введите код"; return; }
+      msg.style.color = "#93c5fd"; msg.textContent = "⏳ Сохраняем...";
+      fetch(MASTER_URL, { method: "POST", body: JSON.stringify({ action: "savePromo", adminPin: pin, code: code, pct: pct, until: until }) })
+        .then(function(r) { return r.json(); }).then(function(j) {
+          msg.style.color = (j && j.ok) ? "#86efac" : "#fca5a5";
+          msg.textContent = (j && j.ok) ? ("✅ Промокод " + code + " (-" + pct + "%) создан!") : ("❌ " + ((j && j.error) || "Ошибка"));
+          if (j && j.ok) { document.getElementById("admPromoCode").value = ""; loadAdminPromos(); }
+        });
+    };
     renderDsHubList();
     window.refreshMasterSectors(renderDsHubList);
 

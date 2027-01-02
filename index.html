@@ -631,6 +631,182 @@
 
   setInterval(ensureAdminDsHub, 800);
 
+
+  // --- Калькулятор оплаты ДС и подтверждение Админом ---
+  window.__MASTER_PAY_INFO = { phone: "", bank: "Перевод по СБП", pricePerTt: 250 };
+
+  window.refreshMasterSectors = function(cb) {
+    fetch(MASTER_URL + "?action=getSectors")
+      .then(function(r) { return r.json(); })
+      .then(function(j) {
+        if (j && j.ok) {
+          if (j.payInfo) window.__MASTER_PAY_INFO = j.payInfo;
+          if (Array.isArray(j.sectors)) {
+            localStorage.setItem("mts_dyn_sectors_v1", JSON.stringify(j.sectors));
+            window.__ADMIN_SECTORS_CACHE = mergeAllSectors(j.sectors);
+          }
+        }
+        if (cb) cb(window.__ADMIN_SECTORS_CACHE);
+      }).catch(function() { if (cb) cb(window.__ADMIN_SECTORS_CACHE); });
+  };
+  window.refreshMasterSectors();
+
+  function detectCurrentSectorMeta() {
+    var curUrl = (typeof getCloudUrl === "function" ? getCloudUrl() : localStorage.getItem("mts_cloud_url_v1")) || "";
+    var list = window.__ADMIN_SECTORS_CACHE || [];
+    var found = list.find(function(s) { return s.url === curUrl; });
+    if (found) return found;
+    var sp = new URLSearchParams(window.location.search);
+    var c = String(sp.get("sector") || sp.get("startapp") || "gorbunov").toLowerCase();
+    return { code: c, name: c };
+  }
+
+  function getSectorTtCount() {
+    try {
+      if (typeof appState !== "undefined" && Array.isArray(appState.offices) && appState.offices.length) {
+        return appState.offices.length;
+      }
+    } catch (e) {}
+    return 1;
+  }
+
+  window.openDsPayModal = function() {
+    var m = document.getElementById("dsPayModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "dsPayModal";
+      m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:99999;align-items:center;justify-content:center;padding:14px;";
+      m.innerHTML =
+        '<div style="background:#18202c;color:#fff;border:1px solid #334155;border-radius:16px;max-width:420px;width:100%;padding:18px;font-family:inherit;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+            '<h3 style="margin:0;font-size:17px;">💳 Продление подписки</h3>' +
+            '<button type="button" id="closeDsPayBtn" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div id="dsPayCalcInfo" style="padding:10px;border-radius:10px;background:#0f172a;border:1px solid #1e293b;font-size:13px;margin-bottom:10px;"></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px;">' +
+            '<button type="button" class="pay-m-btn" data-m="1" style="padding:9px;border-radius:9px;border:1px solid #3b82f6;background:#1e3a8a;color:#fff;font-weight:700;">1 мес</button>' +
+            '<button type="button" class="pay-m-btn" data-m="3" style="padding:9px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-weight:600;">3 мес</button>' +
+            '<button type="button" class="pay-m-btn" data-m="6" style="padding:9px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-weight:600;">6 мес</button>' +
+          '</div>' +
+          '<div style="padding:12px;border-radius:10px;background:#052e16;border:1px solid #16a34a;margin-bottom:12px;">' +
+            '<div style="font-size:12px;color:#86efac;">Реквизиты для перевода:</div>' +
+            '<div id="dsPayPhoneTxt" style="font-size:16px;font-weight:700;color:#fff;margin:4px 0;"></div>' +
+            '<div id="dsPayBankTxt" style="font-size:12px;color:#bbf7d0;"></div>' +'<button type="button" id="copyPayPhoneBtn" style="margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid #22c55e;background:#14532d;color:#fff;font-size:12px;">📋 Скопировать номер</button>' +
+          '</div>' +
+          '<button type="button" id="sendPayReqBtn" style="width:100%;padding:12px;border:none;border-radius:10px;background:#e30611;color:#fff;font-weight:700;font-size:14px;">✅ Я перевёл — уведомить Админа</button>' +
+          '<div id="dsPayStatus" style="margin-top:8px;font-size:12px;text-align:center;"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+      document.getElementById("closeDsPayBtn").onclick = function() { m.style.display = "none"; };
+    }
+
+
+    var selectedMonths = 1;
+    function updateCalc() {
+      var tt = getSectorTtCount();
+      var price = (window.__MASTER_PAY_INFO && window.__MASTER_PAY_INFO.pricePerTt) || 250;
+      var total = tt * price * selectedMonths;
+      document.getElementById("dsPayCalcInfo").innerHTML =
+        'Активных точек в секторе: <b>' + tt + ' ТТ</b><br>' +
+        'Тариф: <b>' + price + ' ₽</b> за 1 ТТ в месяц<br>' +
+        '<div style="margin-top:6px;font-size:16px;color:#fde047;">К оплате за ' + selectedMonths + ' мес.: <b>' + total + ' ₽</b></div>';
+      document.getElementById("dsPayPhoneTxt").textContent = (window.__MASTER_PAY_INFO && window.__MASTER_PAY_INFO.phone) || "Уточните номер у администратора";
+      document.getElementById("dsPayBankTxt").textContent = (window.__MASTER_PAY_INFO && window.__MASTER_PAY_INFO.bank) || "";
+      document.querySelectorAll(".pay-m-btn").forEach(function(b) {
+        var active = Number(b.getAttribute("data-m")) === selectedMonths;
+        b.style.background = active ? "#1e3a8a" : "#0f172a";
+        b.style.borderColor = active ? "#3b82f6" : "#334155";
+      });
+    }
+
+    document.querySelectorAll(".pay-m-btn").forEach(function(b) {
+      b.onclick = function() { selectedMonths = Number(b.getAttribute("data-m")) || 1; updateCalc(); };
+    });
+
+    document.getElementById("copyPayPhoneBtn").onclick = function() {
+      var ph = (window.__MASTER_PAY_INFO && window.__MASTER_PAY_INFO.phone) || "";
+      if (ph && navigator.clipboard) navigator.clipboard.writeText(ph);
+      this.textContent = "✓ Скопировано";
+    };
+
+    document.getElementById("sendPayReqBtn").onclick = function() {
+      var st = document.getElementById("dsPayStatus");
+      var meta = detectCurrentSectorMeta();
+      var tt = getSectorTtCount();
+      var price = (window.__MASTER_PAY_INFO && window.__MASTER_PAY_INFO.pricePerTt) || 250;
+      var total = tt * price * selectedMonths;
+      st.style.color = "#93c5fd";
+      st.textContent = "⏳ Отправляем заявку администратору...";
+      fetch(MASTER_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "requestPayment", code: meta.code, name: meta.name, ttCount: tt, months: selectedMonths, amount: total })
+      }).then(function(r) { return r.json(); }).then(function(j) {
+        if (j && j.ok) {
+          st.style.color = "#86efac";
+          st.textContent = "✅ Заявка отправлена! Подписка продлится сразу после проверки перевода.";
+        } else {
+          st.style.color = "#fca5a5";
+          st.textContent = "❌ Ошибка отправки заявки";
+        }
+      });
+    };
+
+    updateCalc();
+    document.getElementById("dsPayStatus").textContent = "";
+    m.style.display = "flex";
+  };
+
+  setInterval(function() {
+    var banner = document.getElementById("liveSubBanner");
+    var payBtn = document.getElementById("btnOpenDsPay");
+    if (!banner) { if (payBtn) payBtn.remove(); return; }
+    if (!payBtn) {
+      payBtn = document.createElement("button");
+      payBtn.id = "btnOpenDsPay";
+      payBtn.type = "button";
+      payBtn.style.cssText = "width:100%;margin-bottom:8px;padding:10px;border:none;border-radius:10px;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;font-weight:700;font-size:13px;cursor:pointer;";
+      payBtn.textContent = "💳 Продлить подписку (250 ₽ / ТТ)";
+      payBtn.onclick = window.openDsPayModal;
+      banner.insertAdjacentElement("afterend", payBtn);
+    }
+
+    var hub = document.getElementById("adminDsHubWrap");
+    if (hub && !document.getElementById("admPayReqBox")) {
+      var box = document.createElement("div");
+      box.id = "admPayReqBox";
+      box.style.cssText = "display:none;padding:14px;border-radius:14px;background:#3f1d0b;border:1px solid #f59e0b;margin-bottom:12px;";
+      hub.insertBefore(box, hub.firstChild);var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+      fetch(MASTER_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "getPendingPayments", adminPin: admPin })
+      }).then(function(r) { return r.json(); }).then(function(j) {
+        if (j && j.ok && Array.isArray(j.payments) && j.payments.length) {
+          box.style.display = "block";
+          box.innerHTML = '<div style="font-weight:700;font-size:14px;color:#fde047;margin-bottom:8px;">🔔 Заявки на оплату подписки (' + j.payments.length + ')</div>';
+          j.payments.forEach(function(p) {
+            var row = document.createElement("div");
+            row.style.cssText = "padding:8px;border-radius:8px;background:#1c1917;margin-bottom:6px;font-size:12px;";
+            row.innerHTML = '<b>' + p.name + '</b> (' + p.ttCount + ' ТТ × ' + p.months + ' мес.) — <b style="color:#fde047;">' + p.amount + ' ₽</b><br>' +
+              '<button type="button" style="margin-top:6px;padding:7px 10px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">✅ Подтвердить и продлить на ' + p.months + ' мес.</button>';
+            row.querySelector("button").onclick = function() {
+              var b = this; b.textContent = "⏳ Продлеваем...";
+              fetch(MASTER_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: "approvePayment", adminPin: admPin, payId: p.payId })
+              }).then(function(r) { return r.json(); }).then(function(res) {
+                if (res && res.ok) {
+                  row.innerHTML = '✅ Продлено до ' + res.subUntil + '!';
+                  window.refreshMasterSectors(renderDsHubList);
+                }
+              });
+            };
+            box.appendChild(row);
+          });
+        }
+      });
+    }
+  }, 1500);
+
 })();
 </script><script>
 const DEFAULT_CLOUD_URL = '';

@@ -913,10 +913,10 @@
     baseItems.forEach(function(it) { kpiMap[normKey(it.name)] = it.name; });
     Object.keys(ALIAS_MAP).forEach(function(aliasKey) {
       var targetName = ALIAS_MAP[aliasKey];
-      if (kpiMap[normKey(targetName)]) {
-        kpiMap[aliasKey] = kpiMap[normKey(targetName)];
-      }
+      kpiMap[aliasKey] = kpiMap[normKey(targetName)] || targetName;
     });
+    kpiMap["телефония"] = "Телефония";
+    kpiMap["телефониябумп"] = "Телефония";
 
     var header = rows[0].map(function(c) { return String(c || "").trim(); });
     var col0MatchesKpi = 0;

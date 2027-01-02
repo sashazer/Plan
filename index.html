@@ -350,7 +350,8 @@
           url: s.url,
           subUntil: s.subUntil || (map[c] && map[c].subUntil) || "",
           chatId: s.chatId || "",
-          dsUserId: s.dsUserId || ""
+          dsUserId: s.dsUserId || "",
+          timezone: s.timezone || "Europe/Volgograd"
         };
         window.__ALL_URLS = window.__ALL_URLS || {};
         window.__ALL_NAMES = window.__ALL_NAMES || {};
@@ -407,6 +408,27 @@
   window.refreshMasterSectors();
 
 
+  function buildTzSelectHtml(clsOrId, selectedTz, isId) {
+    var zones = [
+      ["Europe/Kaliningrad", "UTC+2 Калининград (МСК-1)"],
+      ["Europe/Moscow", "UTC+3 Москва / СПб / Юг (МСК)"],
+      ["Europe/Volgograd", "UTC+3 Волгоград / Саратов / Астрахань (МСК)"],
+      ["Europe/Samara", "UTC+4 Самара / Ижевск (МСК+1)"],
+      ["Asia/Yekaterinburg", "UTC+5 Екатеринбург / Челябинск / Уфа (МСК+2)"],
+      ["Asia/Omsk", "UTC+6 Омск (МСК+3)"],
+      ["Asia/Novosibirsk", "UTC+7 Новосибирск / Красноярск (МСК+4)"],
+      ["Asia/Irkutsk", "UTC+8 Иркутск (МСК+5)"],
+      ["Asia/Yakutsk", "UTC+9 Якутск (МСК+6)"],
+      ["Asia/Vladivostok", "UTC+10 Владивосток / Хабаровск (МСК+7)"]
+    ];
+    var cur = selectedTz || "Europe/Volgograd";
+    var attr = isId ? ('id="' + clsOrId + '"') : ('class="' + clsOrId + '"');
+    var opts = zones.map(function(z) {
+      return '<option value="' + z[0] + '"' + (z[0] === cur ? ' selected' : '') + '>' + z[1] + '</option>';
+    }).join("");
+    return '<select ' + attr + ' style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;">' + opts + '</select>';
+  }
+
   function hideDefaultOfficePinsInAdmin() {
     var cards = document.querySelectorAll("#kpiList .kpi-card");
     for (var i = 0; i < cards.length; i++) {
@@ -446,6 +468,8 @@
           '<div><div style="color:#94a3b8;margin-bottom:2px;">CHAT_ID группы:</div><input class="ds-edit-chat" value="' + (sec.chatId || "") + '" placeholder="-100..." style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;"></div>' +
           '<div><div style="color:#94a3b8;margin-bottom:2px;">Подписка до:</div><input type="date" class="ds-edit-sub" value="' + (sec.subUntil || "") + '" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;"></div>' +
         '</div>' +
+        '<div style="color:#94a3b8;margin-bottom:2px;">Часовой пояс сектора:</div>' +
+        buildTzSelectHtml("ds-edit-tz", sec.timezone, false) +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
           '<button type="button" class="ds-btn-save" style="flex:1;padding:8px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">💾 Сохранить</button>' +
           '<button type="button" class="ds-btn-check" style="padding:8px 9px;border:1px solid #3b82f6;border-radius:8px;background:#1e3a8a;color:#bfdbfe;cursor:pointer;">🔌 Таблица</button>' +
@@ -526,13 +550,14 @@
         var newUrl = body.querySelector(".ds-edit-url").value.trim();
         var newChat = body.querySelector(".ds-edit-chat").value.trim();
         var newSub = body.querySelector(".ds-edit-sub").value.trim();
+        var newTz = body.querySelector(".ds-edit-tz").value;
         var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
         var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
         st.style.color = "#93c5fd";
         st.textContent = "⏳ Сохраняем изменения...";
         fetch(MASTER_URL, {
           method: "POST",
-          body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: sec.code, name: sec.name, url: newUrl, chatId: newChat, dsUserId: sec.dsUserId, subUntil: newSub })
+          body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: sec.code, name: sec.name, url: newUrl, chatId: newChat, dsUserId: sec.dsUserId, subUntil: newSub, timezone: newTz })
         }).then(function(r) { return r.json(); }).then(function(j) {
           if (j && j.ok) {
             st.style.color = "#86efac";
@@ -573,6 +598,7 @@
         '<input id="admNewDsName" placeholder="Название / ФИО ДС (напр. Сектор Иванов)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
         '<input id="admNewDsUrl" placeholder="URL /exec таблицы нового ДС" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
         '<input id="admNewDsChat" placeholder="CHAT_ID группы в MAX (ответ на /id)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        buildTzSelectHtml("admNewDsTz", "Europe/Volgograd", true) +
         '<input id="admNewDsSub" type="date" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
         '<button id="admNewTestChatBtn" type="button" style="width:100%;margin-bottom:8px;padding:9px;border:1px solid #a855f7;border-radius:10px;background:#3b0764;color:#e9d5ff;font-weight:600;font-size:13px;cursor:pointer;">💬 Проверить бота в группе MAX</button>' +
         '<button id="admNewDsSaveBtn" type="button" style="width:100%;padding:11px;border:none;border-radius:10px;background:#e30611;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Создать ДС и добавить в список</button>' +
@@ -608,6 +634,7 @@
       var url = document.getElementById("admNewDsUrl").value.trim();
       var chatId = document.getElementById("admNewDsChat").value.trim();
       var subUntil = document.getElementById("admNewDsSub").value.trim();
+      var timezone = document.getElementById("admNewDsTz").value;
       var resEl = document.getElementById("admNewDsResult");
       if (!code || !url) { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Укажите код сектора и URL /exec!"; return; }
       resEl.style.color = "#93c5fd";
@@ -615,7 +642,7 @@
       var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
       var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
       fetch(MASTER_URL, {
-        method: "POST",body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: code, name: name, url: url, chatId: chatId, subUntil: subUntil })
+        method: "POST",body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: code, name: name, url: url, chatId: chatId, subUntil: subUntil, timezone: timezone })
       }).then(function(r) { return r.json(); }).then(function(j) {
         if (j && j.ok) {
           resEl.style.color = "#86efac";

@@ -1081,4 +1081,21 @@ render();
     return resp;
   };
 })();
+</script><script>
+(function() {
+  function syncDsSubBadgeVisibility() {
+    var badge = document.getElementById('dsSubBadge') || document.querySelector('[data-role="ds-sub-badge"], .ds-sub-badge');
+    if (!badge) return;
+    var isDs = (typeof dsMode !== 'undefined' && !!dsMode);
+    if (!isDs) {
+      var bodyTxt = (document.body && document.body.innerText) || '';
+      if (bodyTxt.indexOf('👑 ДС • Выход') !== -1 || bodyTxt.indexOf('Кабинет ДС') !== -1) {
+        isDs = true;
+      }
+    }
+    badge.style.display = isDs ? '' : 'none';
+  }
+  syncDsSubBadgeVisibility();
+  setInterval(syncDsSubBadgeVisibility, 300);
+})();
 </script></body></html>

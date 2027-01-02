@@ -71,7 +71,8 @@
 
   function detectSector() {
     var p = "";
-    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) p = String(window.Telegram.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+    if (!p && window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) p = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
     if (!p) { var up = new URLSearchParams(window.location.search); p = String(up.get("startapp") || up.get("WebAppStartParam") || up.get("sector") || "").trim().toLowerCase(); }
     if (!p && window.location.hash) { var hp = new URLSearchParams(window.location.hash.replace(/^#/, "")); p = String(hp.get("startapp") || hp.get("WebAppStartParam") || hp.get("sector") || "").trim().toLowerCase(); }
     if (p && SECTORS[p]) {
@@ -86,6 +87,7 @@
   }
 
   detectSector();
+  if (window.Telegram && window.Telegram.WebApp) { if (window.Telegram.WebApp.ready) window.Telegram.WebApp.ready(); if (window.Telegram.WebApp.expand) window.Telegram.WebApp.expand(); }
   if (window.WebApp && window.WebApp.ready) { window.WebApp.ready(); if (window.WebApp.expand) window.WebApp.expand(); }
   var cachedSubUntil = null, subFetched = false;
   function formatSubBadge(badge, subUntil) {
@@ -367,7 +369,10 @@
   function applyCurrentParamRedirect(list) {
     var curParam = "";
     try {
-      if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) {
+        curParam = String(window.Telegram.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+      }
+      if (!curParam && window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
         curParam = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
       }
       if (!curParam) {

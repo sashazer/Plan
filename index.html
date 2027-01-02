@@ -807,6 +807,179 @@
     }
   }, 1500);
 
+
+  // --- Массовый импорт планов из Excel / Google Sheets ---
+  window.openDsExcelModal = function() {
+    var m = document.getElementById("dsExcelImportModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "dsExcelImportModal";
+      m.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;align-items:center;justify-content:center;padding:14px;";
+      m.innerHTML =
+        '<div style="background:#18202c;color:#fff;border:1px solid #334155;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;padding:18px;font-family:inherit;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+            '<h3 style="margin:0;font-size:16px;">📥 Импорт планов из Excel / Таблиц</h3>' +
+            '<button type="button" id="closeImpModalBtn" style="background:none;border:none;color:#94a3b8;font-size:22px;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Выделите таблицу с планами в Excel или Google Таблицах (вместе с шапкой кодов ТТ и названий показателей), скопируйте и вставьте ниже:</div>' +
+          '<textarea id="dsExcelPasteArea" rows="7" placeholder="Пример:\nПоказатель\tI782\tF005\nСим прод.\t48\t55\nСим разд.\t14\t20" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;font-family:monospace;margin-bottom:10px;"></textarea>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer;">' +
+            '<input type="checkbox" id="dsImpResetFacts" checked style="width:17px;height:17px;">' +
+            '<span>Обнулить факты прошлого месяца (новый месяц)</span>' +
+          '</label>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;cursor:pointer;">' +
+            '<input type="checkbox" id="dsImpCreateNew" checked style="width:17px;height:17px;">' +
+            '<span>Создавать новые ТТ, если их ещё нет в списке</span>' +
+          '</label>' +
+          '<button type="button" id="runDsExcelImpBtn" style="width:100%;padding:11px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">🚀 Загрузить планы в сектор</button>' +
+          '<div id="dsImpStatus" style="margin-top:8px;font-size:12px;white-space:pre-line;"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+      document.getElementById("closeImpModalBtn").onclick = function() { m.style.display = "none"; };
+    }
+    document.getElementById("dsImpStatus").textContent = "";
+    m.style.display = "flex";
+  };
+
+
+  function normKey(s) {
+    return String(s || "").toLowerCase().replace(/[\s.\-_()]/g, "").replace(/ё/g, "е");
+  }
+  function parsePlanNum(s) {
+    var clean = String(s || "").replace(/[\s\u00A0₽%]/g, "").replace(",", ".");
+    var n = parseFloat(clean);
+    return isNaN(n) ? null : Math.round(n);
+  }
+
+  document.addEventListener("click", function(e) {
+    if (!e.target || e.target.id !== "runDsExcelImpBtn") return;
+    var stEl = document.getElementById("dsImpStatus");
+    var raw = (document.getElementById("dsExcelPasteArea").value || "").trim();
+    var resetFacts = document.getElementById("dsImpResetFacts").checked;
+    var createNew = document.getElementById("dsImpCreateNew").checked;
+
+    if (!raw) { stEl.style.color = "#fca5a5"; stEl.textContent = "❌ Вставьте скопированную таблицу!"; return; }
+    if (typeof appState === "undefined" || !Array.isArray(appState.offices)) {
+      stEl.style.color = "#fca5a5"; stEl.textContent = "❌ Не загружено состояние сектора"; return;
+    }
+
+    var rows = raw.split(/\r?\n/).map(function(r) { return r.split("\t"); }).filter(function(r) { return r.length > 1; });
+    if (rows.length < 2) { stEl.style.color = "#fca5a5"; stEl.textContent = "❌ Нужно минимум 2 строки (шапка и данные)"; return; }
+
+    var baseItems = (appState.offices[0] && appState.offices[0].items) || (typeof DEFAULT_ITEMS !== "undefined" ? DEFAULT_ITEMS : []);
+    var kpiMap = {};
+    baseItems.forEach(function(it) { kpiMap[normKey(it.name)] = it.name; });
+
+    var header = rows[0].map(function(c) { return String(c || "").trim(); });
+    var col0MatchesKpi = 0;
+    for (var r = 1; r < rows.length; r++) {
+      if (kpiMap[normKey(rows[r][0])]) col0MatchesKpi++;
+    }
+
+    // Определяем ориентацию: true = ТТ в шапке (столбцы), KPI в строках; false = ТТ в первом столбце, KPI в шапке
+    var officesInCols = col0MatchesKpi >= Math.max(1, Math.floor((rows.length - 1) / 3));
+    var updates = {}; // { OFFICE_CODE: { itemName: planVal } }
+
+    if (officesInCols) {
+      for (var c = 1; c < header.length; c++) {
+        var code = header[c].toUpperCase().replace(/[^A-ZА-Я0-9_-]/g, "");
+        if (!code) continue;
+        updates[code] = updates[code] || {};
+        for (var r = 1; r < rows.length; r++) {
+          var realKpi = kpiMap[normKey(rows[r][0])];
+          var val = parsePlanNum(rows[r][c]);
+          if (realKpi && val !== null) updates[code][realKpi] = val;
+        }
+      }
+    } else {
+      for (var r = 1; r < rows.length; r++) {
+        var code = String(rows[r][0] || "").trim().toUpperCase().replace(/[^A-ZА-Я0-9_-]/g, "");
+        if (!code) continue;
+        updates[code] = updates[code] || {};
+        for (var c = 1; c < header.length; c++) {
+          var realKpi = kpiMap[normKey(header[c])];
+          var val = parsePlanNum(rows[r][c]);
+          if (realKpi && val !== null) updates[code][realKpi] = val;
+        }
+      }
+    }
+
+    var updatedOffices = 0, updatedCells = 0;
+    Object.keys(updates).forEach(function(code) {
+      var kpiVals = updates[code];
+      if (!Object.keys(kpiVals).length) return;
+      var off = appState.offices.find(function(o) { return String(o.name || "").trim().toUpperCase() === code; });
+      if (!off && createNew) {
+        off = {
+          name: code,
+          dayPassed: false,
+          items: baseItems.map(function(bi) { return { name: bi.name, plan: Number(bi.plan) || 0, fact: 0, dayFact: 0 }; })
+        };
+        appState.offices.push(off);
+      }
+      if (!off) return;
+      updatedOffices++;
+      off.items.forEach(function(it) {
+        if (kpiVals[it.name] !== undefined) {
+          it.plan = kpiVals[it.name];
+          updatedCells++;
+        }
+        if (resetFacts) { it.fact = 0; it.dayFact = 0; }
+      });
+      if (resetFacts) off.dayPassed = false;
+    });
+
+    if (!updatedOffices) {stEl.style.color = "#fca5a5";
+      stEl.textContent = "❌ Не удалось сопоставить коды ТТ или названия показателей. Проверьте шапку таблицы.";
+      return;
+    }
+
+    if (typeof saveState === "function") saveState();
+    if (typeof render === "function") render();
+
+    stEl.style.color = "#93c5fd";
+    stEl.textContent = "⏳ Обновлено точек: " + updatedOffices + " (показателей: " + updatedCells + "). Сохраняем в облако...";
+
+    var url = (typeof getCloudUrl === "function" ? getCloudUrl() : localStorage.getItem("mts_cloud_url_v1")) || "";
+    var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+    if (url) {
+      fetch(url, {
+        method: "POST",
+        body: JSON.stringify({ action: "pushSector", token: tok, offices: appState.offices })
+      }).then(function(res) { return res.json(); }).then(function(j) {
+        if (j && j.ok) {
+          stEl.style.color = "#86efac";
+          stEl.textContent = "✅ Готово! Обновлено ТТ: " + updatedOffices + ", планов: " + updatedCells + ". Всё сохранено в Google Таблицу!";
+        } else {
+          stEl.style.color = "#fde047";
+          stEl.textContent = "⚠️ Обновлено локально, но ошибка облака: " + ((j && j.error) || "ошибка");
+        }
+      }).catch(function() {
+        stEl.style.color = "#fde047";
+        stEl.textContent = "⚠️ Обновлено локально (нет сети)";
+      });
+    }
+  });
+
+  setInterval(function() {
+    var header = document.querySelector("h1.title");
+    var isDs = Boolean(header && header.textContent && header.textContent.indexOf("Кабинет ДС") !== -1);
+    var btn = document.getElementById("btnOpenDsExcelImp");
+    if (!isDs) { if (btn) btn.remove(); return; }
+    if (!btn) {
+      var target = document.getElementById("btnOpenDsSliceCfg") || document.getElementById("btnCopyReport");
+      if (!target) return;
+      btn = document.createElement("button");
+      btn.id = "btnOpenDsExcelImp";
+      btn.type = "button";
+      btn.className = target.className;
+      btn.style.cssText = "width:100%;margin-top:8px;background:#1e3a8a;border:1px solid #3b82f6;color:#dbeafe;";
+      btn.textContent = "📥 Импорт планов из Excel / Таблиц";
+      btn.onclick = window.openDsExcelModal;
+      target.insertAdjacentElement("afterend", btn);
+    }
+  }, 600);
+
 })();
 </script><script>
 const DEFAULT_CLOUD_URL = '';

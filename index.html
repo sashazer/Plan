@@ -334,6 +334,134 @@
     }
   }
   setInterval(ensureDsSubBanner, 2500);
+
+  // --- Мастер-таблица Админа ---
+  (function initDynamicSectors() {
+    var masterUrl = "https://script.google.com/macros/s/AKfycbwVhylz8HuV33WsKC-sBiJKzuDKR28loiyM1F_w0Q_Fllk0gCz7UpwzJ8y3Wm9bmU7-bw/exec";
+
+    function applyDynamicList(list) {
+      if (!Array.isArray(list)) return;
+      window.__ALL_URLS = window.__ALL_URLS || {};
+      window.__ALL_NAMES = window.__ALL_NAMES || {};
+      window.__ALL_SUBS = window.__ALL_SUBS || {};
+      var curParam = "";
+      try {
+        if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) {
+          curParam = String(window.WebApp.initDataUnsafe.start_param).trim().toLowerCase();
+        }
+        if (!curParam) {
+          var sp = new URLSearchParams(window.location.search);
+          curParam = String(sp.get("sector") || sp.get("startapp") || "").trim().toLowerCase();
+        }
+      } catch (e) {}
+
+      var needReload = false;
+      list.forEach(function(s) {
+        var c = String(s.code || "").trim().toLowerCase();
+        if (!c || !s.url) return;
+        var wasMissing = !window.__ALL_URLS[c];
+        window.__ALL_URLS[c] = s.url;
+        window.__ALL_NAMES[c] = s.name || c;
+        if (s.subUntil) window.__ALL_SUBS[c] = s.subUntil;
+        if (wasMissing && curParam === c) {
+          localStorage.setItem("mts_cloud_url_v1", s.url);
+          if (s.subUntil) localStorage.setItem("mts_sub_until_v1", s.subUntil);
+          needReload = true;
+        }
+      });
+      if (needReload && !sessionStorage.getItem("dyn_sec_reloaded_" + curParam)) {
+        sessionStorage.setItem("dyn_sec_reloaded_" + curParam, "1");
+        window.location.reload();
+      }
+    }
+
+    try { applyDynamicList(JSON.parse(localStorage.getItem("mts_dyn_sectors_v1") || "[]")); } catch (e) {}
+
+    fetch(masterUrl + "?action=getSectors")
+      .then(function(r) { return r.json(); })
+      .then(function(j) {
+        if (j && j.ok && Array.isArray(j.sectors)) {
+          localStorage.setItem("mts_dyn_sectors_v1", JSON.stringify(j.sectors));
+          applyDynamicList(j.sectors);
+        }
+      }).catch(function() {});
+
+
+    function ensureAdminDsCreator() {
+      var bodyTxt = (document.body && document.body.innerText) || "";
+      var isAdmin = bodyTxt.indexOf("Панель администратора") !== -1 ||
+                    bodyTxt.indexOf("Продлить подписку") !== -1 ||
+                    Boolean(document.querySelector('[data-role="admin-panel"], #adminPanel'));
+      var card = document.getElementById("adminCreateDsCard");
+      if (!isAdmin) { if (card) card.remove(); return; }
+      if (card) return;
+
+      card = document.createElement("div");
+      card.id = "adminCreateDsCard";
+      card.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#18202c;border:1px solid #2d3748;color:#fff;";
+      card.innerHTML =
+        '<div style="font-weight:700;font-size:15px;margin-bottom:10px;">➕ Подключить нового ДС (без Termux)</div>' +
+        '<input id="admNewDsCode" placeholder="Код сектора латиницей (напр. ivanov)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<input id="admNewDsName" placeholder="Название / ФИО ДС (напр. Сектор Иванов)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<input id="admNewDsUrl" placeholder="URL веб-приложения https://google.com" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<input id="admNewDsChat" placeholder="CHAT_ID группы в MAX (ответ на /id)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<input id="admNewDsUser" placeholder="DS_USER_ID лички ДС (для счетов)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<input id="admNewDsSub" type="date" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<button id="admTestGroupBtn" type="button" style="width:100%;margin-bottom:8px;padding:9px;border:1px solid #3b82f6;border-radius:10px;background:#1e3a8a;color:#bfdbfe;font-weight:600;font-size:13px;">🧪 Проверить бота в группе ДС</button>' +
+        '<button id="admNewDsSaveBtn" type="button" style="width:100%;padding:11px;border:none;border-radius:10px;background:#e30611;color:#fff;font-weight:700;font-size:14px;">Создать ДС и получить ссылку</button>' +
+        '<div id="admNewDsResult" style="margin-top:10px;font-size:12px;word-break:break-all;"></div>';
+
+      (document.querySelector(".card, .container, main") || document.body).appendChild(card);
+
+      document.getElementById("admTestGroupBtn").onclick = function() {
+        var chatId = document.getElementById("admNewDsChat").value.trim();
+        var name = document.getElementById("admNewDsName").value.trim() || "новый сектор";
+        var code = document.getElementById("admNewDsCode").value.trim().toLowerCase();
+        var resEl = document.getElementById("admNewDsResult");
+        var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+        var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+        resEl.style.color = "#93c5fd";
+        resEl.textContent = "⏳ Отправляем тест в группу...";
+        fetch(masterUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "testSectorBot", token: tok, adminPin: admPin, chatId: chatId, name: name, code: code })}).then(function(r) { return r.json(); }).then(function(j) {
+          resEl.style.color = (j && j.ok) ? "#86efac" : "#fca5a5";
+          resEl.textContent = (j && j.ok) ? "✅ Тест отправлен в группу MAX!" : ("❌ " + ((j && j.error) || "Ошибка"));
+        }).catch(function() { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Ошибка сети"; });
+      };
+
+      document.getElementById("admNewDsSaveBtn").onclick = function() {
+        var code = document.getElementById("admNewDsCode").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        var name = document.getElementById("admNewDsName").value.trim() || code;
+        var url = document.getElementById("admNewDsUrl").value.trim();
+        var chatId = document.getElementById("admNewDsChat").value.trim();
+        var dsUserId = document.getElementById("admNewDsUser").value.trim();
+        var subUntil = document.getElementById("admNewDsSub").value.trim();
+        var resEl = document.getElementById("admNewDsResult");
+        if (!code || !url) { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Укажите код сектора и URL /exec!"; return; }
+        resEl.style.color = "#93c5fd";
+        resEl.textContent = "⏳ Сохраняем в Мастер-таблицу...";
+        var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+        var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+        fetch(masterUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: code, name: name, url: url, chatId: chatId, dsUserId: dsUserId, subUntil: subUntil })
+        }).then(function(r) { return r.json(); }).then(function(j) {
+          if (j && j.ok) {
+            var link = "https://max.ru" + encodeURIComponent(code);
+            resEl.style.color = "#86efac";
+            resEl.innerHTML = '✅ ДС <b>' + name + '</b> подключён!<br>Ссылка:<br><code style="display:block;padding:6px;margin:6px 0;background:#0f141c;border-radius:6px;">' + link + '</code>' +
+              '<button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(\'' + link + '\');this.textContent=\'✓ Скопировано!\';" style="padding:7px 12px;border-radius:8px;border:1px solid #22c55e;background:#052e16;color:#86efac;">📋 Скопировать</button>';
+          } else {
+            resEl.style.color = "#fca5a5";
+            resEl.textContent = "❌ Ошибка: " + ((j && j.error) || "нет прав Админа");
+          }
+        }).catch(function() { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Ошибка сети"; });
+      };
+    }
+    setInterval(ensureAdminDsCreator, 1000);
+  })();
+
 })();
 </script><script>
 const DEFAULT_CLOUD_URL = '';

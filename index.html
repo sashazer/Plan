@@ -482,7 +482,7 @@
         var st = body.querySelector(".ds-status-msg");
         var cid = body.querySelector(".ds-edit-chat").value.trim();
         var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
-        var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+        var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
         if (!cid) { st.style.color = "#fca5a5"; st.textContent = "❌ Сначала впишите CHAT_ID группы!"; return; }
         st.style.color = "#d8b4fe";
         st.textContent = "⏳ Отправляем тест в группу MAX...";
@@ -527,7 +527,7 @@
         var newChat = body.querySelector(".ds-edit-chat").value.trim();
         var newSub = body.querySelector(".ds-edit-sub").value.trim();
         var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
-        var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+        var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
         st.style.color = "#93c5fd";
         st.textContent = "⏳ Сохраняем изменения...";
         fetch(MASTER_URL, {
@@ -590,7 +590,7 @@
       var code = document.getElementById("admNewDsCode").value.trim().toLowerCase();
       var resEl = document.getElementById("admNewDsResult");
       var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
-      var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+      var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
       if (!cid) { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Укажите CHAT_ID группы MAX!"; return; }
       resEl.style.color = "#d8b4fe";resEl.textContent = "⏳ Отправляем тест в группу MAX...";
       fetch(MASTER_URL, {
@@ -613,7 +613,7 @@
       resEl.style.color = "#93c5fd";
       resEl.textContent = "⏳ Сохраняем...";
       var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
-      var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+      var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
       fetch(MASTER_URL, {
         method: "POST",body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: code, name: name, url: url, chatId: chatId, subUntil: subUntil })
       }).then(function(r) { return r.json(); }).then(function(j) {

@@ -964,13 +964,14 @@
         off = {
           name: code,
           dayPassed: false,
-          items: baseItems.map(function(bi) { return { name: bi.name, plan: Number(bi.plan) || 0, fact: 0, dayFact: 0 }; })
+          items: baseItems.map(function(bi) { return { name: bi.name, plan: Number(bi.plan) || 0, fact: 0, dayFact: 0, step: bi.step || 1 }; })
         };
         appState.offices.push(off);
       }
       if (!off) return;
       updatedOffices++;
-      off.items.forEach(function(it) {
+      off.items.forEach(function(it, idx) {
+        if (!it.step) { var def = baseItems.find(function(b){ return b.name === it.name; }); it.step = (def && def.step) || 1; }
         if (it.name === "Huawei") it.name = "Телефония";
         if (kpiVals[it.name] !== undefined) {
           it.plan = kpiVals[it.name];

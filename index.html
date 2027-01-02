@@ -954,6 +954,11 @@
     Object.keys(updates).forEach(function(code) {
       var kpiVals = updates[code];
       if (!Object.keys(kpiVals).length) return;
+      if (kpiVals["Сим прод."] !== undefined) {
+        var baseSim = Number(kpiVals["Сим прод."]) || 0;
+        if (kpiVals["Сим разд."] === undefined) kpiVals["Сим разд."] = Math.round(baseSim * 0.30);
+        if (kpiVals["СГ"] === undefined) kpiVals["СГ"] = Math.round(baseSim * 0.50);
+      }
       var off = appState.offices.find(function(o) { return String(o.name || "").trim().toUpperCase() === code; });
       if (!off && createNew) {
         off = {

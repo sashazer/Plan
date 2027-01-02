@@ -831,6 +831,10 @@
             '<input type="checkbox" id="dsImpCreateNew" checked style="width:17px;height:17px;">' +
             '<span>Создавать новые ТТ, если их ещё нет в списке</span>' +
           '</label>' +
+          '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;cursor:pointer;">' +
+            '<input type="checkbox" id="dsImpPruneMissing" checked style="width:17px;height:17px;">' +
+            '<span>Удалять мотивации, которых нет в новой таблице</span>' +
+          '</label>' +
           '<button type="button" id="runDsExcelImpBtn" style="width:100%;padding:11px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">🚀 Загрузить планы в сектор</button>' +
           '<div id="dsImpStatus" style="margin-top:8px;font-size:12px;white-space:pre-line;"></div>' +
         '</div>';
@@ -886,6 +890,8 @@
     var raw = (document.getElementById("dsExcelPasteArea").value || "").trim();
     var resetFacts = document.getElementById("dsImpResetFacts").checked;
     var createNew = document.getElementById("dsImpCreateNew").checked;
+    var pruneEl = document.getElementById("dsImpPruneMissing");
+    var pruneMissing = pruneEl ? pruneEl.checked : true;
 
     if (!raw) { stEl.style.color = "#fca5a5"; stEl.textContent = "❌ Вставьте скопированную таблицу или CSV!"; return; }
     if (typeof appState === "undefined" || !Array.isArray(appState.offices)) {
@@ -970,9 +976,20 @@
       }
       if (!off) return;
       updatedOffices++;
-      off.items.forEach(function(it, idx) {
+      off.items.forEach(function(it) {
         if (!it.step) { var def = baseItems.find(function(b){ return b.name === it.name; }); it.step = (def && def.step) || 1; }
         if (it.name === "Huawei") it.name = "Телефония";
+      });
+      if (pruneMissing) {
+        off.items = off.items.filter(function(it) { return kpiVals[it.name] !== undefined; });
+      }
+      Object.keys(kpiVals).forEach(function(kName) {
+        if (!off.items.some(function(it) { return it.name === kName; })) {
+          var def = baseItems.find(function(b){ return b.name === kName; });
+          off.items.push({ name: kName, plan: kpiVals[kName], fact: 0, dayFact: 0, step: (def && def.step) || 1 });
+        }
+      });
+      off.items.forEach(function(it) {
         if (kpiVals[it.name] !== undefined) {
           it.plan = kpiVals[it.name];
           updatedCells++;

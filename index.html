@@ -1898,7 +1898,8 @@ window.openDsSliceModal = function() {
           localStorage.setItem('ds_slice_cfg_v1', JSON.stringify({
             enabled: data.sliceCfg.enabled !== false,
             slices: data.sliceCfg.slices || '14:00, 17:00',
-            closeDefault: data.sliceCfg.closeDefault || '20',close19:data.sliceCfg.close19||'',close22:data.sliceCfg.close22||'',
+            closeDefault: data.sliceCfg.closeDefault || '20',
+            timezone: data.sliceCfg.timezone || 'Europe/Volgograd',close19:data.sliceCfg.close19||'',close22:data.sliceCfg.close22||'',
             items: arr
           }));
         }

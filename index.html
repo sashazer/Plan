@@ -408,12 +408,10 @@
 
 
   function hideDefaultOfficePinsInAdmin() {
-    var all = document.querySelectorAll("div, h3, h4, p, span");
-    for (var i = 0; i < all.length; i++) {
-      var txt = (all[i].textContent || "").trim();
-      if (txt.indexOf("ИНДИВИДУАЛЬНЫЕ ПАРОЛИ ТОЧЕК") !== -1 || txt.indexOf("Общий пароль точек") !== -1) {
-        var box = all[i].closest(".card") || all[i].parentElement;
-        if (box && box.id !== "adminDsHubWrap") box.style.display = "none";
+    var cards = document.querySelectorAll("#kpiList .kpi-card");
+    for (var i = 0; i < cards.length; i++) {
+      if ((cards[i].textContent || "").indexOf("Индивидуальные пароли точек") !== -1) {
+        cards[i].style.display = "none";
       }
     }
   }
@@ -562,7 +560,7 @@
         '<div id="admNewDsResult" style="margin-top:8px;font-size:12px;"></div>' +
       '</div>';
 
-    var anchor = document.querySelector(".card, .container, main") || document.body;
+    var anchor = document.getElementById("kpiList") || document.body;
     anchor.appendChild(wrap);
     renderDsHubList();
     window.refreshMasterSectors(renderDsHubList);

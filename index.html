@@ -869,7 +869,7 @@
     "mnp": "MNP",
     "фс": "ФС",
     "samsung": "Samsung",
-    "huawei": "Huawei",
+    "телефониябумп": "Телефония", "телефония": "Телефония",
     "кредиты": "КредОборот",
     "кредитныекарты": "КК выдача",
     "дебетовыекарты": "ДК актив",
@@ -971,6 +971,7 @@
       if (!off) return;
       updatedOffices++;
       off.items.forEach(function(it) {
+        if (it.name === "Huawei") it.name = "Телефония";
         if (kpiVals[it.name] !== undefined) {
           it.plan = kpiVals[it.name];
           updatedCells++;
@@ -1045,7 +1046,7 @@ const DEFAULT_ITEMS = [
   {id:7,cat:'KPI Трекер',name:'NBA',plan:34969,fact:0,dayFact:0,step:500},
   {id:8,cat:'МП',name:'Страхование',plan:3067,fact:0,dayFact:0,step:500},
   {id:9,cat:'МП',name:'Kaspersky',plan:2943,fact:0,dayFact:0,step:500},
-  {id:10,cat:'МП',name:'Huawei',plan:17560,fact:0,dayFact:0,step:1000},
+  {id:10,cat:'МП',name:'Телефония',plan:17560,fact:0,dayFact:0,step:1000},
   {id:11,cat:'МП',name:'Samsung',plan:100699,fact:0,dayFact:0,step:5000},
   {id:12,cat:'МП',name:'Трейд-ин',plan:1,fact:0,dayFact:0,step:1},
   {id:13,cat:'МП',name:'Выкуп БУ',plan:1,fact:0,dayFact:0,step:1},
@@ -1716,7 +1717,7 @@ render();
   };
 
   window.presetDsSliceItems = function(mode) {
-    const phones = ['huawei', 'samsung', 'xiaomi', 'honor', 'iphone', 'apple', 'realme', 'tecno', 'infinix', 'смартфон', 'телефон'];
+    const phones = ['телефония', 'samsung', 'xiaomi', 'honor', 'iphone', 'apple', 'realme', 'tecno', 'infinix', 'смартфон', 'телефон'];
     document.querySelectorAll('.ds-slice-item-cb').forEach(cb => {
       if (mode === 'all') cb.checked = true;
       else if (mode === 'none') cb.checked = false;

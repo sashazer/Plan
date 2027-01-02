@@ -448,7 +448,8 @@
         '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
           '<button type="button" class="ds-btn-save" style="flex:1;padding:8px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">💾 Сохранить</button>' +
-          '<button type="button" class="ds-btn-check" style="padding:8px 10px;border:1px solid #3b82f6;border-radius:8px;background:#1e3a8a;color:#bfdbfe;cursor:pointer;">🔌 Проверить</button>' +
+          '<button type="button" class="ds-btn-check" style="padding:8px 9px;border:1px solid #3b82f6;border-radius:8px;background:#1e3a8a;color:#bfdbfe;cursor:pointer;">🔌 Таблица</button>' +
+          '<button type="button" class="ds-btn-chat" style="padding:8px 9px;border:1px solid #a855f7;border-radius:8px;background:#3b0764;color:#e9d5ff;cursor:pointer;">💬 Тест чата</button>' +
           '<button type="button" class="ds-btn-copy" style="padding:8px 10px;border:1px solid #64748b;border-radius:8px;background:#1e293b;color:#fff;cursor:pointer;">📋 Ссылка</button>' +
         '</div>' +
         '<div class="ds-status-msg" style="min-height:16px;margin-bottom:8px;"></div>' +
@@ -475,6 +476,23 @@
               }
             }).catch(function() { offBox.innerHTML = '<span style="color:#fca5a5;">❌ Ошибка сети</span>'; });
         }
+      };
+
+      body.querySelector(".ds-btn-chat").onclick = function() {
+        var st = body.querySelector(".ds-status-msg");
+        var cid = body.querySelector(".ds-edit-chat").value.trim();
+        var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+        var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+        if (!cid) { st.style.color = "#fca5a5"; st.textContent = "❌ Сначала впишите CHAT_ID группы!"; return; }
+        st.style.color = "#d8b4fe";
+        st.textContent = "⏳ Отправляем тест в группу MAX...";
+        fetch(MASTER_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "testSectorBot", token: tok, adminPin: admPin, chatId: cid, name: sec.name, code: sec.code })
+        }).then(function(r) { return r.json(); }).then(function(j) {
+          st.style.color = (j && j.ok) ? "#86efac" : "#fca5a5";
+          st.textContent = (j && j.ok) ? "✅ Тест отправлен в группу MAX!" : ("❌ " + ((j && j.error) || "Ошибка отправки"));
+        }).catch(function() { st.style.color = "#fca5a5"; st.textContent = "❌ Ошибка сети"; });
       };
 
       body.querySelector(".ds-btn-copy").onclick = function() {
@@ -556,6 +574,7 @@
         '<input id="admNewDsUrl" placeholder="URL /exec таблицы нового ДС" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
         '<input id="admNewDsChat" placeholder="CHAT_ID группы в MAX (ответ на /id)" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
         '<input id="admNewDsSub" type="date" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px;border-radius:9px;border:1px solid #3b4659;background:#0f141c;color:#fff;font-size:13px;">' +
+        '<button id="admNewTestChatBtn" type="button" style="width:100%;margin-bottom:8px;padding:9px;border:1px solid #a855f7;border-radius:10px;background:#3b0764;color:#e9d5ff;font-weight:600;font-size:13px;cursor:pointer;">💬 Проверить бота в группе MAX</button>' +
         '<button id="admNewDsSaveBtn" type="button" style="width:100%;padding:11px;border:none;border-radius:10px;background:#e30611;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Создать ДС и добавить в список</button>' +
         '<div id="admNewDsResult" style="margin-top:8px;font-size:12px;"></div>' +
       '</div>';
@@ -564,6 +583,24 @@
     anchor.appendChild(wrap);
     renderDsHubList();
     window.refreshMasterSectors(renderDsHubList);
+
+    document.getElementById("admNewTestChatBtn").onclick = function() {
+      var cid = document.getElementById("admNewDsChat").value.trim();
+      var name = document.getElementById("admNewDsName").value.trim() || "новый сектор";
+      var code = document.getElementById("admNewDsCode").value.trim().toLowerCase();
+      var resEl = document.getElementById("admNewDsResult");
+      var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
+      var admPin = sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+      if (!cid) { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Укажите CHAT_ID группы MAX!"; return; }
+      resEl.style.color = "#d8b4fe";resEl.textContent = "⏳ Отправляем тест в группу MAX...";
+      fetch(MASTER_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "testSectorBot", token: tok, adminPin: admPin, chatId: cid, name: name, code: code })
+      }).then(function(r) { return r.json(); }).then(function(j) {
+        resEl.style.color = (j && j.ok) ? "#86efac" : "#fca5a5";
+        resEl.textContent = (j && j.ok) ? "✅ Тест отправлен в группу MAX!" : ("❌ " + ((j && j.error) || "Ошибка отправки"));
+      }).catch(function() { resEl.style.color = "#fca5a5"; resEl.textContent = "❌ Ошибка сети"; });
+    };
 
     document.getElementById("admNewDsSaveBtn").onclick = function() {
       var code = document.getElementById("admNewDsCode").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -974,7 +1011,7 @@ function render() {
 
     const pBox = el('div', 'kpi-card'); pBox.style.borderLeftColor = '#fde047';
     pBox.appendChild(el('div', 'ds-sec-title', '🔐 Индивидуальные пароли точек (в таблице)'));
-    const codes = getSectorCodes();
+    const codes = [];
     if (!codes.length) pBox.appendChild(el('div', 'mini-stat', 'Точки ещё не созданы в Кабинете ДС'));
     codes.forEach(tt => {
       const curPin = serverPinsCache[tt];

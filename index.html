@@ -555,15 +555,25 @@
         var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
         st.style.color = "#93c5fd";
         st.textContent = "⏳ Сохраняем изменения...";
-        fetch(MASTER_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: sec.code, name: sec.name, url: newUrl, chatId: newChat, dsUserId: sec.dsUserId, subUntil: newSub, timezone: newTz })
-        }).then(function(r) { return r.json(); }).then(function(j) {
+        Promise.all([
+          fetch(MASTER_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: sec.code, name: sec.name, url: newUrl, chatId: newChat, dsUserId: sec.dsUserId, subUntil: newSub, timezone: newTz })
+          }).then(function(r) { return r.json(); }),
+          newUrl ? fetch(newUrl, {
+            method: "POST",
+            body: JSON.stringify({ action: "setTimezone", adminPin: admPin, timezone: newTz })
+          }).then(function(r) { return r.json(); }).catch(function() { return { ok: false, error: "скрипт сектора не обновлён" }; }) : Promise.resolve({ ok: true })
+        ]).then(function(res) {
+          var j = res[0], tzRes = res[1];
           if (j && j.ok) {
-            st.style.color = "#86efac";
-            st.textContent = "✅ Ссылка и настройки ДС обновлены!";
+            st.style.color = (tzRes && tzRes.ok) ? "#86efac" : "#fde047";
+            st.textContent = (tzRes && tzRes.ok)
+              ? "✅ Настройки и пояс (" + newTz + ") сохранены!"
+              : "✅ В реестре сохранено, но в таблице ДС пояс не обновился (" + ((tzRes && tzRes.error) || "обновите Code.gs") + ")";
             window.refreshMasterSectors(renderDsHubList);
-          } else {st.style.color = "#fca5a5";
+          } else {
+            st.style.color = "#fca5a5";
             st.textContent = "❌ " + ((j && j.error) || "Ошибка сохранения");
           }
         });
@@ -641,6 +651,9 @@
       resEl.textContent = "⏳ Сохраняем...";
       var tok = sessionStorage.getItem("mts_session_token") || localStorage.getItem("mts_session_token") || "";
       var admPin = (typeof sessionAdminPin !== "undefined" && sessionAdminPin) || sessionStorage.getItem("mts_session_pin") || localStorage.getItem("mts_session_pin") || "";
+      if (url) {
+        fetch(url, { method: "POST", body: JSON.stringify({ action: "setTimezone", adminPin: admPin, timezone: timezone }) }).catch(function(){});
+      }
       fetch(MASTER_URL, {
         method: "POST",body: JSON.stringify({ action: "saveSectorAdmin", token: tok, adminPin: admPin, code: code, name: name, url: url, chatId: chatId, subUntil: subUntil, timezone: timezone })
       }).then(function(r) { return r.json(); }).then(function(j) {
